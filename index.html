@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شيتاكي | منتجات طبيعية وعسل وزيوت وأعشاب</title>
-<meta name="description" content="شيتاكي: عسل طبيعي، ماء أعشاب، زيوت، أعشاب ومكملات طبيعية. الدفع عند الاستلام وتوصيل لكل المحافظات.">
+<meta name="description" content="شيتاكي: عسل طبيعي، ماء أعشاب، زيوت، أعشاب ومكملات طبيعية. شحن مجاني للفواتير فوق 1500 جنيه وتوصيل لكل المحافظات.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -146,6 +146,8 @@ footer a:hover{color:var(--text)}
 .item .rm{background:none;color:var(--red);font-size:1.1rem}
 .total{padding:18px;background:var(--bg);border-top:1px solid rgba(255,255,255,.08)}
 .total .row{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-bottom:12px}
+.ship{font-size:.88rem;font-weight:700;margin:-2px 0 12px;padding:8px 12px;border-radius:12px;background:var(--bg2);color:var(--muted);text-align:center}
+.ship.ok{color:#9be3a8;background:rgba(111,174,122,.15)}
 .total .row.sub{font-size:.95rem;color:var(--gold2);margin-top:-4px}
 .drawer[hidden],.co[hidden],.drawer .items[hidden],.total[hidden]{display:none}
 .co{flex:1;overflow:auto;padding:16px 18px 24px;display:flex;flex-direction:column;gap:12px}
@@ -224,7 +226,7 @@ footer a:hover{color:var(--text)}
 </head>
 <body>
 
-<div class="topbar">الدفع عند الاستلام • توصيل لجميع محافظات مصر</div>
+<div class="topbar">شحن مجاني للفواتير فوق 1500 جنيه • توصيل لجميع محافظات مصر</div>
 
 <header>
   <div class="wrap nav">
@@ -245,7 +247,7 @@ footer a:hover{color:var(--text)}
   <div class="rv">
     <span class="eyebrow">من الطبيعة لبيتك 🌿</span>
     <h1>منتجات طبيعية <em>مختارة بعناية</em> لصحتك وجمالك</h1>
-    <p>عسل طبيعي، ماء أعشاب مقطر، زيوت وأعشاب ومكملات طبيعية. اطلب الآن وادفع عند الاستلام.</p>
+    <p>عسل طبيعي، ماء أعشاب مقطر، زيوت وأعشاب ومكملات طبيعية. اطلب الآن واستمتع بشحن مجاني للفواتير فوق 1500 جنيه.</p>
     <div class="cta">
       <a href="#shop" class="btn btn-gold">تسوق الآن</a>
       <a href="https://wa.me/201026269640" target="_blank" rel="noopener" class="btn btn-green">اطلب على واتساب</a>
@@ -263,7 +265,7 @@ footer a:hover{color:var(--text)}
 </div>
 
 <div class="wrap trust rv">
-  <div><strong>الدفع عند الاستلام</strong><small>ادفع لما الطلب يوصلك</small></div>
+  <div><strong>شحن مجاني</strong><small>للفواتير فوق 1500 جنيه</small></div>
   <div><strong>توصيل لكل المحافظات</strong><small>لحد باب البيت</small></div>
   <div><strong>منتجات طبيعية</strong><small>مختارة بعناية</small></div>
   <div><strong>خدمة عملاء</strong><small>نرد على استفساراتك بسرعة</small></div>
@@ -334,6 +336,7 @@ footer a:hover{color:var(--text)}
   <div class="total" id="totalBox">
     <div class="row"><span>الإجمالي</span><span id="sum">0 جنيه</span></div>
     <div class="row sub"><span>عربون 25% (يُدفع مقدمًا)</span><span id="dep0">0 جنيه</span></div>
+    <div class="ship" id="shipMsg"></div>
     <button class="btn btn-green" id="checkout" type="button">إتمام الطلب</button>
   </div>
 
@@ -496,6 +499,9 @@ function drawCart(){
   const dep=Math.ceil(sum*DEP_RATE);
   $('#sum').textContent=money(sum);
   $('#dep0').textContent=money(dep);
+  const sm=$('#shipMsg');
+  sm.hidden=!rows.length;sm.classList.toggle('ok',sum>=FREE_SHIP);
+  sm.textContent=sum>=FREE_SHIP?'🎉 طلبك مؤهل للشحن المجاني':`أضيفي ${money(FREE_SHIP-sum)} للحصول على شحن مجاني`;
   $('#dTotal').textContent=money(sum);$('#dDep').textContent=money(dep);$('#dRest').textContent=money(sum-dep);
   $('#checkout').disabled=!rows.length;
   $('#checkout').style.opacity=rows.length?1:.5;
@@ -504,6 +510,7 @@ function drawCart(){
 }
 let cartRows=[],cartSum=0,cartDep=0;
 const DEP_RATE=0.25;
+const FREE_SHIP=1500;
 /* ===== بيانات الدفع: اكتبي هنا رقم InstaPay / فودافون كاش لو عايزة تظهر للعميل ===== */
 const PAY_NUM='01026269640';
 const PAY_INFO='حوّلي مبلغ العربون عبر فودافون كاش على الرقم التالي:';
@@ -612,7 +619,7 @@ function showInvoice(o){
   o.rows.forEach((r,i)=>{const tr=E('tr');[String(i+1),r.n,String(r.q),money(r.p),money(r.p*r.q)].forEach(c=>tr.append(E('td',null,c)));tbd.append(tr)});
   tb.append(th,tbd);
   const tot=E('div','inv-tot');
-  [['إجمالي الطلب',money(o.total),''],['العربون 25% (فودافون كاش - بانتظار التأكيد)',money(o.dep),''],['المتبقي عند الاستلام',money(o.total-o.dep),'big']].forEach(([l,v,c])=>{const d=E('div',c);d.append(E('span',null,l),E('b',null,v));tot.append(d)});
+  [['إجمالي الطلب',money(o.total),''],['العربون 25% (فودافون كاش - بانتظار التأكيد)',money(o.dep),''],...(o.total>=FREE_SHIP?[['الشحن','مجاني','']]:[]),['المتبقي عند الاستلام',money(o.total-o.dep),'big']].forEach(([l,v,c])=>{const d=E('div',c);d.append(E('span',null,l),E('b',null,v));tot.append(d)});
   const note=E('div','inv-note','شكرًا لاختيارك شيتاكي. هتتأكد بيانات التحويل ونتواصل معاكي لتأكيد الشحن. للاستفسار: '+PAY_NUM+' | www.shiitakee.com');
   box.append(head,cust,tb,tot,note);
   $('#invModal').hidden=false;
