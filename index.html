@@ -145,6 +145,21 @@ footer a:hover{color:var(--text)}
 .item .rm{background:none;color:var(--red);font-size:1.1rem}
 .total{padding:18px;background:var(--bg);border-top:1px solid rgba(255,255,255,.08)}
 .total .row{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-bottom:12px}
+.total .row.sub{font-size:.95rem;color:var(--gold2);margin-top:-4px}
+.drawer[hidden],.co[hidden],.drawer .items[hidden],.total[hidden]{display:none}
+.co{flex:1;overflow:auto;padding:16px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.co h4{font-size:1.1rem;color:var(--gold2)}
+.co label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.92rem}
+.co input,.co select,.co textarea{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:var(--bg);color:var(--text);outline:none;width:100%}
+.co input:focus,.co select:focus,.co textarea:focus{border-color:var(--gold)}
+.co .bad{border-color:var(--red)}
+.co .back{align-self:flex-start;background:var(--card);color:var(--text);padding:6px 14px;border-radius:20px;font-weight:700}
+.dep-box{background:var(--bg);border:1px solid rgba(217,164,65,.35);border-radius:16px;padding:14px}
+.dep-box .row{display:flex;justify-content:space-between;margin-bottom:6px}
+.dep-box .gold{color:var(--gold2);font-size:1.05rem}
+.pay-info{font-size:.85rem;color:var(--muted);margin-top:8px;line-height:1.7;white-space:pre-line}
+.err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
+.co .btn{width:100%;text-align:center;border:0}
 .total .btn{width:100%;text-align:center}
 .wa{position:fixed;bottom:20px;inset-inline-end:20px;z-index:60;width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#37c46a,#1c8c47);display:grid;place-items:center;box-shadow:0 6px 0 #0f5a2c,0 14px 24px rgba(0,0,0,.45);font-size:1.7rem;color:#fff;transition:.15s}
 .wa:active{transform:translateY(4px)}
@@ -269,10 +284,36 @@ footer a:hover{color:var(--text)}
 <aside class="drawer" id="drawer" aria-label="سلة المشتريات">
   <header><h3>🛒 سلة المشتريات</h3><button class="x" id="closeCart" aria-label="إغلاق">✕</button></header>
   <div class="items" id="items"></div>
-  <div class="total">
+  <div class="total" id="totalBox">
     <div class="row"><span>الإجمالي</span><span id="sum">0 جنيه</span></div>
-    <a class="btn btn-green" id="checkout" target="_blank" rel="noopener">إتمام الطلب عبر واتساب</a>
+    <div class="row sub"><span>عربون 25% (يُدفع مقدمًا)</span><span id="dep0">0 جنيه</span></div>
+    <button class="btn btn-green" id="checkout" type="button">إتمام الطلب</button>
   </div>
+
+  <form class="co" id="coForm" hidden novalidate>
+    <button type="button" class="back" id="backCart">← رجوع للسلة</button>
+    <h4>بيانات التوصيل</h4>
+    <label>الاسم بالكامل<input id="f_name" name="name" autocomplete="name" required></label>
+    <label>رقم التليفون<input id="f_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>
+    <label>رقم واتساب (لو مختلف)<input id="f_wa" name="wa" type="tel" inputmode="tel"></label>
+    <label>المحافظة
+      <select id="f_gov" required>
+        <option value="">اختاري المحافظة</option>
+        <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option><option>الشرقية</option><option>الدقهلية</option><option>الغربية</option><option>المنوفية</option><option>البحيرة</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>الفيوم</option><option>بني سويف</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option><option>شمال سيناء</option><option>جنوب سيناء</option>
+      </select>
+    </label>
+    <label>العنوان بالتفصيل<textarea id="f_addr" rows="3" required placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea></label>
+    <label>ملاحظات (اختياري)<textarea id="f_note" rows="2"></textarea></label>
+
+    <div class="dep-box">
+      <div class="row"><span>إجمالي الطلب</span><b id="dTotal">0 جنيه</b></div>
+      <div class="row gold"><span>العربون المطلوب (25%)</span><b id="dDep">0 جنيه</b></div>
+      <div class="row"><span>المتبقي عند الاستلام</span><b id="dRest">0 جنيه</b></div>
+      <p class="pay-info" id="payInfo"></p>
+    </div>
+    <p class="err" id="coErr" role="alert"></p>
+    <button class="btn btn-green" id="coSend" type="submit">تأكيد الطلب وإرسال على واتساب</button>
+  </form>
 </aside>
 
 <script>
@@ -390,10 +431,60 @@ function drawCart(){
    <div><b>${money(r.p*r.q)}</b><br><button class="rm" data-r="${r.id}">🗑</button></div></div>`).join('')
    :'<p style="color:var(--muted);text-align:center;margin-top:40px">السلة فاضية</p>';
   const sum=rows.reduce((a,r)=>a+r.p*r.q,0);
+  const dep=Math.ceil(sum*DEP_RATE);
   $('#sum').textContent=money(sum);
-  const msg='طلب جديد من موقع شيتاكي:\n'+rows.map(r=>`• ${r.n} × ${r.q} = ${r.p*r.q} جنيه`).join('\n')+`\nالإجمالي: ${sum} جنيه\nالدفع عند الاستلام`;
-  $('#checkout').href=rows.length?`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`:'#';
+  $('#dep0').textContent=money(dep);
+  $('#dTotal').textContent=money(sum);$('#dDep').textContent=money(dep);$('#dRest').textContent=money(sum-dep);
+  $('#checkout').disabled=!rows.length;
+  $('#checkout').style.opacity=rows.length?1:.5;
+  cartRows=rows;cartSum=sum;cartDep=dep;
+  if(!rows.length&&!$('#coForm').hidden)showCart();
 }
+let cartRows=[],cartSum=0,cartDep=0;
+const DEP_RATE=0.25;
+/* ===== بيانات الدفع: اكتبي هنا رقم InstaPay / فودافون كاش لو عايزة تظهر للعميل ===== */
+const PAY_INFO='';
+$('#payInfo').textContent=PAY_INFO||'بعد إرسال الطلب هنبعتلك على واتساب بيانات تحويل العربون لتأكيد الشحنة.';
+
+function showForm(){
+  if(!cartRows.length)return;
+  $('#items').hidden=true;$('#totalBox').hidden=true;$('#coForm').hidden=false;
+  $('#drawer header h3').textContent='📝 إتمام الطلب';
+  $('#coForm').scrollTop=0;
+}
+function showCart(){
+  $('#items').hidden=false;$('#totalBox').hidden=false;$('#coForm').hidden=true;
+  $('#drawer header h3').textContent='🛒 سلة المشتريات';
+}
+$('#checkout').addEventListener('click',showForm);
+$('#backCart').addEventListener('click',showCart);
+$('#coForm').addEventListener('input',e=>{e.target.classList.remove('bad');$('#coErr').textContent=''});
+$('#coForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const name=v('#f_name'),phone=v('#f_phone'),gov=v('#f_gov'),addr=v('#f_addr');
+  ['#f_name','#f_phone','#f_gov','#f_addr'].forEach(s=>$(s).classList.remove('bad'));
+  let err='';
+  if(name.length<3){err='اكتبي الاسم بالكامل';$('#f_name').classList.add('bad')}
+  else if(!/^(\+?20|0)?1[0125]\d{8}$/.test(phone.replace(/[\s-]/g,''))){err='رقم التليفون غير صحيح (مثال 01012345678)';$('#f_phone').classList.add('bad')}
+  else if(!gov){err='اختاري المحافظة';$('#f_gov').classList.add('bad')}
+  else if(addr.length<8){err='اكتبي العنوان بالتفصيل';$('#f_addr').classList.add('bad')}
+  $('#coErr').textContent=err;
+  if(err||!cartRows.length)return;
+  const msg=['*طلب جديد من موقع شيتاكي*','',
+    ...cartRows.map(r=>`• ${r.n} × ${r.q} = ${r.p*r.q} جنيه`),'',
+    `الإجمالي: ${cartSum} جنيه`,
+    `العربون المطلوب (25%): ${cartDep} جنيه`,
+    `المتبقي عند الاستلام: ${cartSum-cartDep} جنيه`,'',
+    '*بيانات العميل*',
+    `الاسم: ${name}`,`التليفون: ${phone}`,
+    v('#f_wa')?`واتساب: ${v('#f_wa')}`:'',
+    `المحافظة: ${gov}`,`العنوان: ${addr}`,
+    v('#f_note')?`ملاحظات: ${v('#f_note')}`:'',
+    '','برجاء إرسال بيانات تحويل العربون لتأكيد الطلب.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+  cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();
+});
 $('#items').addEventListener('click',e=>{
   const t=e.target,id=+(t.dataset.p||t.dataset.m||t.dataset.r);if(!id)return;
   const x=cart.find(i=>i.id===id);
