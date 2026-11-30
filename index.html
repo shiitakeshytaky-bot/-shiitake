@@ -158,6 +158,12 @@ footer a:hover{color:var(--text)}
 .dep-box .row{display:flex;justify-content:space-between;margin-bottom:6px}
 .dep-box .gold{color:var(--gold2);font-size:1.05rem}
 .pay-info{font-size:.85rem;color:var(--muted);margin-top:8px;line-height:1.7;white-space:pre-line}
+.paynum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;background:var(--bg2);border-radius:12px;padding:8px 12px}
+.paynum b{font-size:1.2rem;color:var(--gold2);letter-spacing:1px}
+.paynum button{background:var(--card2);color:var(--text);padding:6px 14px;border-radius:20px;font-weight:700}
+.hint{font-size:.82rem;color:var(--muted);line-height:1.6}
+.co input[type=file]{padding:8px}
+.toast{position:fixed;bottom:90px;inset-inline:16px;margin-inline:auto;max-width:420px;z-index:120;background:#0c1a12;color:var(--text);border:1px solid var(--gold);padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);font-weight:700;line-height:1.7;text-align:center}
 .err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
 .co .btn{width:100%;text-align:center;border:0}
 .total .btn{width:100%;text-align:center}
@@ -310,7 +316,12 @@ footer a:hover{color:var(--text)}
       <div class="row gold"><span>العربون المطلوب (25%)</span><b id="dDep">0 جنيه</b></div>
       <div class="row"><span>المتبقي عند الاستلام</span><b id="dRest">0 جنيه</b></div>
       <p class="pay-info" id="payInfo"></p>
+      <div class="paynum"><b id="payNum" dir="ltr"></b><button type="button" id="copyNum">نسخ الرقم</button></div>
     </div>
+    <label>صورة إيصال تحويل العربون
+      <input id="f_receipt" type="file" accept="image/*" required>
+    </label>
+    <p class="hint" id="shareHint">حوّلي العربون ثم ارفقي صورة التحويل هنا، وهتتبعت مع الطلب.</p>
     <p class="err" id="coErr" role="alert"></p>
     <button class="btn btn-green" id="coSend" type="submit">تأكيد الطلب وإرسال على واتساب</button>
   </form>
@@ -443,8 +454,14 @@ function drawCart(){
 let cartRows=[],cartSum=0,cartDep=0;
 const DEP_RATE=0.25;
 /* ===== بيانات الدفع: اكتبي هنا رقم InstaPay / فودافون كاش لو عايزة تظهر للعميل ===== */
-const PAY_INFO='';
-$('#payInfo').textContent=PAY_INFO||'بعد إرسال الطلب هنبعتلك على واتساب بيانات تحويل العربون لتأكيد الشحنة.';
+const PAY_NUM='01026269640';
+const PAY_INFO='حوّلي مبلغ العربون على الرقم التالي:';
+$('#payInfo').textContent=PAY_INFO;$('#payNum').textContent=PAY_NUM;
+$('#copyNum').addEventListener('click',async e=>{
+  try{await navigator.clipboard.writeText(PAY_NUM);e.target.textContent='✓ تم النسخ'}catch(_){e.target.textContent=PAY_NUM}
+  setTimeout(()=>e.target.textContent='نسخ الرقم',1500);
+});
+function toast(t,ms=7000){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 
 function showForm(){
   if(!cartRows.length)return;
@@ -469,6 +486,12 @@ $('#coForm').addEventListener('submit',e=>{
   else if(!/^(\+?20|0)?1[0125]\d{8}$/.test(phone.replace(/[\s-]/g,''))){err='رقم التليفون غير صحيح (مثال 01012345678)';$('#f_phone').classList.add('bad')}
   else if(!gov){err='اختاري المحافظة';$('#f_gov').classList.add('bad')}
   else if(addr.length<8){err='اكتبي العنوان بالتفصيل';$('#f_addr').classList.add('bad')}
+  const file=$('#f_receipt').files[0];
+  if(!err){
+    if(!file){err='ارفقي صورة إيصال تحويل العربون'}
+    else if(!file.type.startsWith('image/')){err='الملف لازم يكون صورة'}
+    else if(file.size>12*1024*1024){err='الصورة كبيرة، اختاري صورة أقل من 12 ميجا'}
+  }
   $('#coErr').textContent=err;
   if(err||!cartRows.length)return;
   const msg=['*طلب جديد من موقع شيتاكي*','',
@@ -481,9 +504,19 @@ $('#coForm').addEventListener('submit',e=>{
     v('#f_wa')?`واتساب: ${v('#f_wa')}`:'',
     `المحافظة: ${gov}`,`العنوان: ${addr}`,
     v('#f_note')?`ملاحظات: ${v('#f_note')}`:'',
-    '','برجاء إرسال بيانات تحويل العربون لتأكيد الطلب.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
-  cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();
+    '',`تم تحويل العربون على ${PAY_NUM} وصورة الإيصال مرفقة.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+  const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t)};
+  // موبايل: مشاركة الصورة والنص معًا. غير كده: فتح واتساب بالنص وتعليمات إرفاق الصورة
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:msg}).then(()=>finish('تم تجهيز الطلب. تأكدي إنك بعتيه لمحادثة شيتاكي على '+PAY_NUM)).catch(er=>{
+      if(er&&er.name==='AbortError'){$('#coErr').textContent='تم إلغاء الإرسال. دوسي تأكيد الطلب تاني لما تكوني جاهزة.';return}
+      window.open(waUrl,'_blank','noopener');finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
+    });
+  }else{
+    window.open(waUrl,'_blank','noopener');
+    finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
+  }
 });
 $('#items').addEventListener('click',e=>{
   const t=e.target,id=+(t.dataset.p||t.dataset.m||t.dataset.r);if(!id)return;
