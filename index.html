@@ -170,6 +170,31 @@ footer a:hover{color:var(--text)}
 .done .oid{font-size:1.6rem;font-weight:900;letter-spacing:2px;background:var(--bg);padding:8px 22px;border-radius:14px;border:1px solid rgba(217,164,65,.4)}
 .done p{color:var(--muted);max-width:320px}
 .done .btn{text-decoration:none;border:0}
+.inv-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);overflow:auto;padding:20px 12px;display:flex;justify-content:center;align-items:flex-start}
+.inv-modal[hidden]{display:none}
+.inv-wrap{width:min(720px,100%)}
+.inv-paper{background:#fff;color:#1d2b22;border-radius:14px;padding:28px 26px;box-shadow:var(--shadow)}
+.inv-head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:3px solid #2b5340;padding-bottom:14px;margin-bottom:16px}
+.inv-head h2{font-size:1.6rem;color:#2b5340}
+.inv-meta div{font-size:.92rem;color:#455}
+.inv-logo{height:70px;width:auto;filter:brightness(.42) saturate(1.6)}
+.inv-cust{background:#f3f7f2;border-radius:10px;padding:12px 14px;margin-bottom:16px;line-height:1.8;font-size:.95rem}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:.92rem}
+.inv-table th{background:#2b5340;color:#fff;padding:8px;text-align:right}
+.inv-table td{padding:8px;border-bottom:1px solid #dde5dc;text-align:right}
+.inv-tot{margin-inline-start:auto;width:min(340px,100%);font-size:.98rem}
+.inv-tot div{display:flex;justify-content:space-between;padding:5px 0}
+.inv-tot .big{font-weight:900;font-size:1.1rem;border-top:2px solid #2b5340;margin-top:4px;padding-top:8px}
+.inv-note{margin-top:16px;font-size:.82rem;color:#566;line-height:1.7;border-top:1px dashed #bbb;padding-top:10px}
+.inv-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.inv-actions .btn{border:0}
+@media print{
+  body>*:not(#invModal){display:none!important}
+  .inv-modal{position:static;background:#fff;padding:0;overflow:visible}
+  .inv-paper{box-shadow:none;border-radius:0}
+  .inv-actions{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .toast{position:fixed;bottom:90px;inset-inline:16px;margin-inline:auto;max-width:420px;z-index:120;background:#0c1a12;color:var(--text);border:1px solid var(--gold);padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);font-weight:700;line-height:1.7;text-align:center}
 .err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
 .co .btn{width:100%;text-align:center;border:0}
@@ -293,6 +318,15 @@ footer a:hover{color:var(--text)}
 
 <a class="wa" href="https://wa.me/201026269640" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
 
+<div class="inv-modal" id="invModal" hidden>
+  <div class="inv-wrap">
+    <div class="inv-paper" id="invBox"></div>
+    <div class="inv-actions">
+      <button class="btn btn-gold" id="invPrint" type="button">طباعة / حفظ PDF</button>
+      <button class="btn btn-green" id="invClose" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="سلة المشتريات">
   <header><h3>🛒 سلة المشتريات</h3><button class="x" id="closeCart" aria-label="إغلاق">✕</button></header>
@@ -338,6 +372,7 @@ footer a:hover{color:var(--text)}
     <h4>تم استلام طلبك</h4>
     <div class="oid" id="doneId" dir="ltr"></div>
     <p>سجلنا طلبك وصورة التحويل. هنراجع العربون ونتواصل معاكي لتأكيد الشحن. تقدري كمان تبعتي لنا على واتساب.</p>
+    <button class="btn btn-gold" id="doneInv" type="button">عرض الفاتورة</button>
     <a class="btn btn-green" id="doneWa" target="_blank" rel="noopener">تابعي على واتساب</a>
     <button class="btn btn-gold" id="doneClose" type="button">رجوع للمتجر</button>
   </div>
@@ -521,8 +556,10 @@ $('#coForm').addEventListener('submit',e=>{
     `المحافظة: ${gov}`,`العنوان: ${addr}`,
     v('#f_note')?`ملاحظات: ${v('#f_note')}`:'',
     '',`تم تحويل العربون عبر فودافون كاش على ${PAY_NUM} وصورة الإيصال مرفقة.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+  const inv={rows:cartRows.map(r=>({n:r.n,q:r.q,p:r.p})),total:cartSum,dep:cartDep,name,phone,gov,addr,note:v('#f_note'),
+    date:new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}),id:''};
   const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t)};
+  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t);inv.id='WEB-'+new Date().toTimeString().slice(0,8).replace(/:/g,'');showInvoice(inv)};
   const legacy=()=>{
     // بدون سيرفر: موبايل = مشاركة الصورة والنص معًا، وغير كده فتح واتساب بنص الطلب
     if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -554,10 +591,35 @@ $('#coForm').addEventListener('submit',e=>{
       cart=[];save();drawCart();
       $('#items').hidden=true;$('#totalBox').hidden=true;$('#coForm').hidden=true;$('#coDone').hidden=false;
       $('#drawer header h3').textContent='✅ تم الطلب';$('#coForm').reset();
+      inv.id=res.id;showInvoice(inv);
     }).catch(()=>{
       toast('تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.');legacy();
     }).finally(()=>{btn.disabled=false;btn.textContent=btnTxt});
 });
+let lastInv=null;
+function showInvoice(o){
+  lastInv=o;
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const box=$('#invBox');box.replaceChildren();
+  const logo=document.querySelector('.logo img').cloneNode();logo.className='inv-logo';logo.removeAttribute('id');
+  const meta=E('div','inv-meta');meta.append(E('h2',null,'فاتورة طلب'),E('div',null,'رقم الطلب: '+o.id),E('div',null,'التاريخ: '+o.date));
+  const head=E('div','inv-head');head.append(meta,logo);
+  const cust=E('div','inv-cust');cust.append(E('b',null,'بيانات العميل'),E('div',null,o.name),E('div',null,'التليفون: '+o.phone),E('div',null,o.gov+' - '+o.addr));
+  if(o.note)cust.append(E('div',null,'ملاحظات: '+o.note));
+  const tb=E('table','inv-table'),hr=E('tr');
+  ['#','المنتج','الكمية','السعر','الإجمالي'].forEach(h=>hr.append(E('th',null,h)));
+  const th=E('thead');th.append(hr);const tbd=E('tbody');
+  o.rows.forEach((r,i)=>{const tr=E('tr');[String(i+1),r.n,String(r.q),money(r.p),money(r.p*r.q)].forEach(c=>tr.append(E('td',null,c)));tbd.append(tr)});
+  tb.append(th,tbd);
+  const tot=E('div','inv-tot');
+  [['إجمالي الطلب',money(o.total),''],['العربون 25% (فودافون كاش - بانتظار التأكيد)',money(o.dep),''],['المتبقي عند الاستلام',money(o.total-o.dep),'big']].forEach(([l,v,c])=>{const d=E('div',c);d.append(E('span',null,l),E('b',null,v));tot.append(d)});
+  const note=E('div','inv-note','شكرًا لاختيارك شيتاكي. هتتأكد بيانات التحويل ونتواصل معاكي لتأكيد الشحن. للاستفسار: '+PAY_NUM+' | www.shiitakee.com');
+  box.append(head,cust,tb,tot,note);
+  $('#invModal').hidden=false;
+}
+$('#invPrint').onclick=()=>window.print();
+$('#invClose').onclick=()=>{$('#invModal').hidden=true};
+$('#doneInv').onclick=()=>{if(lastInv)showInvoice(lastInv)};
 async function imgToJpeg(file,max=1400){
   try{
     const bm=await createImageBitmap(file,{imageOrientation:'from-image'});
