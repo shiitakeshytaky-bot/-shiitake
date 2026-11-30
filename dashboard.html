@@ -47,6 +47,8 @@ th{background:var(--card2);position:sticky;top:0;white-space:nowrap}
 td.items{white-space:pre-line;max-width:260px}
 td.addr{max-width:240px}
 td a{color:var(--gold2)}
+input.wb{background:var(--bg);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:5px 8px;width:140px;outline:none}
+input.wb:focus{border-color:var(--gold)}
 select.st{background:var(--bg);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:5px 8px}
 .s-جديد{border-color:var(--gold)!important}
 .s-تم{border-color:var(--green)!important}
@@ -82,7 +84,7 @@ select.st{background:var(--bg);border:1px solid rgba(255,255,255,.2);border-radi
       </div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>العنوان</th><th>المنتجات</th><th>الإجمالي</th><th>العربون</th><th>الإيصال</th><th>الحالة</th></tr></thead>
+          <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>العنوان</th><th>المنتجات</th><th>الإجمالي</th><th>العربون</th><th>الإيصال</th><th>رقم البوليصة</th><th>الحالة</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -151,7 +153,7 @@ function render(){
   // الجدول
   const t=term.toLowerCase();
   const list=orders.filter(o=>(filter==='الكل'||o.status===filter)&&(!t||[o.id,o.name,o.phone,o.gov,o.address].join(' ').toLowerCase().includes(t)));
-  if(!list.length){$('#rows').replaceChildren(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:'لا توجد طلبات مطابقة'})));return}
+  if(!list.length){$('#rows').replaceChildren(el('tr',{},el('td',{colSpan:12,className:'empty',textContent:'لا توجد طلبات مطابقة'})));return}
   $('#rows').replaceChildren(...list.map(o=>{
     const sel=el('select',{className:'st s-'+String(o.status).split(' ')[0]});
     statuses.forEach(s=>sel.append(el('option',{value:s,textContent:s,selected:s===o.status})));
@@ -162,17 +164,23 @@ function render(){
     };
     const rc=o.receipt&&/^https:\/\//.test(o.receipt)?el('a',{href:o.receipt,target:'_blank',rel:'noopener',textContent:'عرض'}):el('span',{textContent:'-'});
     const ph=el('a',{href:'tel:'+o.phone,textContent:String(o.phone)});
+    const wb=el('input',{className:'wb',value:o.waybill||'',placeholder:'رقم البوليصة',maxLength:60});
+    wb.onchange=async()=>{
+      wb.disabled=true;
+      try{const r=await api({action:'waybill',id:o.id,waybill:wb.value.trim()});if(!r.ok)throw 0;o.waybill=wb.value.trim();toast('تم حفظ رقم البوليصة')}
+      catch(_){wb.value=o.waybill||'';toast('تعذر حفظ رقم البوليصة')}finally{wb.disabled=false}
+    };
     return el('tr',{},
       el('td',{textContent:o.id}),el('td',{textContent:o.date}),el('td',{textContent:o.name}),el('td',{},ph),
       el('td',{textContent:o.gov}),el('td',{className:'addr',textContent:o.address+(o.note?' — '+o.note:'')}),
       el('td',{className:'items',textContent:o.items}),el('td',{textContent:money(o.total)}),el('td',{textContent:money(o.deposit)}),
-      el('td',{},rc),el('td',{},sel));
+      el('td',{},rc),el('td',{},wb),el('td',{},sel));
   }));
 }
 
 $('#csv').onclick=()=>{
-  const H=['رقم الطلب','التاريخ','الاسم','التليفون','واتساب','المحافظة','العنوان','ملاحظات','المنتجات','الإجمالي','العربون','المتبقي','صورة الإيصال','الحالة'];
-  const K=['id','date','name','phone','wa','gov','address','note','items','total','deposit','rest','receipt','status'];
+  const H=['رقم الطلب','التاريخ','الاسم','التليفون','واتساب','المحافظة','العنوان','ملاحظات','المنتجات','الإجمالي','العربون','المتبقي','صورة الإيصال','الحالة','رقم البوليصة'];
+  const K=['id','date','name','phone','wa','gov','address','note','items','total','deposit','rest','receipt','status','waybill'];
   const cell=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const csv='﻿'+[H,...orders.map(o=>K.map(k=>o[k]))].map(r=>r.map(cell).join(',')).join('\r\n');
   const a=el('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),download:'shiitakee-orders-'+new Date().toLocaleDateString('sv-SE')+'.csv'});

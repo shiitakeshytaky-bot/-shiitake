@@ -14,9 +14,9 @@ const CONFIG = {
 
 const STATUSES = ['جديد', 'تم تأكيد العربون', 'تم الشحن', 'تم التسليم', 'ملغي'];
 const HEADERS = ['رقم الطلب', 'التاريخ', 'الاسم', 'التليفون', 'واتساب', 'المحافظة', 'العنوان',
-                 'ملاحظات', 'المنتجات', 'الإجمالي', 'العربون', 'المتبقي', 'صورة الإيصال', 'الحالة'];
+                 'ملاحظات', 'المنتجات', 'الإجمالي', 'العربون', 'المتبقي', 'صورة الإيصال', 'الحالة', 'رقم البوليصة', 'بيانات المنتجات (JSON)'];
 const KEYS = ['id', 'date', 'name', 'phone', 'wa', 'gov', 'address', 'note', 'items',
-              'total', 'deposit', 'rest', 'receipt', 'status'];
+              'total', 'deposit', 'rest', 'receipt', 'status', 'waybill', 'itemsJson'];
 
 /** شغّليها مرة واحدة من المحرر لمنح الصلاحيات وتجهيز الشيت */
 function setup() {
@@ -33,9 +33,11 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.action === 'order') return json_(createOrder_(d));
-    if (d.action === 'list' || d.action === 'status') {
+    if (d.action === 'track') return json_(track_(d));   // للعميلة: برقم الطلب + التليفون
+    if (d.action === 'list' || d.action === 'status' || d.action === 'waybill') {
       if (!d.key || d.key !== CONFIG.ADMIN_KEY) return json_({ ok: false, error: 'unauthorized' });
-      return json_(d.action === 'list' ? listOrders_() : setStatus_(d));
+      if (d.action === 'list') return json_(listOrders_());
+      return json_(d.action === 'status' ? setStatus_(d) : setField_(d.id, 'waybill', clean_(d.waybill, 60)));
     }
     return json_({ ok: false, error: 'bad_request' });
   } catch (err) {
@@ -72,7 +74,7 @@ function createOrder_(d) {
 
     const date = Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy-MM-dd HH:mm');
     sheet.appendRow([id, date, safe_(name), safe_(phone), safe_(wa), safe_(gov), safe_(address),
-                     safe_(note), safe_(itemsText), total, deposit, total - deposit, receiptUrl, STATUSES[0]]);
+                     safe_(note), safe_(itemsText), total, deposit, total - deposit, receiptUrl, STATUSES[0], '', JSON.stringify(items)]);
 
     notify_({ id: id, date: date, name: name, phone: phone, wa: wa, gov: gov, address: address, note: note,
               items: itemsText, total: total, deposit: deposit, receiptUrl: receiptUrl }, blob);
@@ -108,7 +110,7 @@ function listOrders_() {
   const vals = sheet.getDataRange().getValues();
   const orders = vals.slice(1).map(function (r) {
     const o = {};
-    KEYS.forEach(function (k, i) { o[k] = r[i] instanceof Date ? Utilities.formatDate(r[i], CONFIG.TZ, 'yyyy-MM-dd HH:mm') : r[i]; });
+    KEYS.forEach(function (k, i) { if (k !== 'itemsJson') o[k] = r[i] instanceof Date ? Utilities.formatDate(r[i], CONFIG.TZ, 'yyyy-MM-dd HH:mm') : r[i]; });
     return o;
   }).reverse();
   return { ok: true, orders: orders, statuses: STATUSES };
@@ -116,10 +118,32 @@ function listOrders_() {
 
 function setStatus_(d) {
   if (STATUSES.indexOf(d.status) < 0) return { ok: false, error: 'bad_status' };
+  return setField_(d.id, 'status', d.status);
+}
+
+function setField_(id, key, value) {
   const sheet = ensureSheet_();
+  const col = KEYS.indexOf(key) + 1;
   const ids = sheet.getRange(2, 1, Math.max(sheet.getLastRow() - 1, 1), 1).getValues();
   for (let i = 0; i < ids.length; i++) {
-    if (ids[i][0] === d.id) { sheet.getRange(i + 2, HEADERS.length).setValue(d.status); return { ok: true }; }
+    if (ids[i][0] === id) { sheet.getRange(i + 2, col).setValue(safe_(value)); return { ok: true }; }
+  }
+  return { ok: false, error: 'not_found' };
+}
+
+/** تتبع الطلب للعميلة: لازم رقم الطلب + آخر 10 أرقام من التليفون */
+function track_(d) {
+  const id = clean_(d.id, 20).toUpperCase(), ph = digits_(d.phone);
+  if (!id || ph.length < 10) return { ok: false, error: 'not_found' };
+  const vals = ensureSheet_().getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) {
+    const r = vals[i];
+    if (String(r[0]).toUpperCase() === id && digits_(r[3]).slice(-10) === ph.slice(-10)) {
+      let items = [];
+      try { items = JSON.parse(r[15]); } catch (e) {}
+      return { ok: true, order: { id: r[0], date: String(r[1]), name: r[2], phone: r[3], gov: r[5], address: r[6],
+               note: r[7], items: items, total: r[9], deposit: r[10], status: r[13], waybill: r[14] } };
+    }
   }
   return { ok: false, error: 'not_found' };
 }
@@ -143,6 +167,7 @@ function receiptsFolder_() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(CONFIG.RECEIPTS_FOLDER);
 }
 
+function digits_(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
 function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max); }
 function safe_(v) { return /^[=+\-@]/.test(v) ? "'" + v : v; }   // منع حقن المعادلات في الشيت
 function esc_(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

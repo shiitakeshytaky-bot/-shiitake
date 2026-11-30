@@ -192,11 +192,35 @@ footer a:hover{color:var(--text)}
 .inv-actions .btn{border:0}
 @media print{
   body>*:not(#invModal){display:none!important}
+  .inv-hint{display:none!important}
   .inv-modal{position:static;background:#fff;padding:0;overflow:visible}
   .inv-paper{box-shadow:none;border-radius:0}
   .inv-actions{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.inv-actions [hidden],.inv-hint[hidden]{display:none!important}
+.inv-hint{background:#2b5340;color:#f0c46a;border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:700;text-align:center;line-height:1.7}
+.inv-note{white-space:pre-line}
+.trk-btn{background:var(--card);color:var(--text);padding:9px 16px;border-radius:30px;font-weight:700;border:1px solid rgba(255,255,255,.14);transition:.15s}
+.trk-btn:hover{background:var(--card2)}
+.trk-btn[hidden]{display:none}
+.trk-form{display:grid;gap:10px;margin-bottom:8px}
+.trk-form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+.trk-form input{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #bccbba;background:#f7faf6;color:#1d2b22;outline:none}
+.trk-form input:focus{border-color:#2b5340}
+.trk-form .btn{border:0;justify-self:start}
+#t_err{color:#c8553d;font-weight:700;min-height:1.2em}
+.trk-h{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #2b5340;padding:6px 0 10px;margin:10px 0;color:#2b5340}
+.trk-steps{list-style:none;display:grid;gap:8px;margin:12px 0}
+.trk-steps li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#f1f4f0;color:#778}
+.trk-steps li::before{content:"○";font-weight:900}
+.trk-steps li.done{background:#e3f1e5;color:#2b5340}
+.trk-steps li.done::before{content:"✓"}
+.trk-steps li.cur{background:#2b5340;color:#fff;font-weight:800}
+.trk-steps li.cur::before{content:"●"}
+.trk-cancel{background:#fbe6e1;color:#a33;padding:10px 14px;border-radius:10px;font-weight:800;margin:10px 0}
+.trk-way{background:#f3f7f2;border:1px dashed #2b5340;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
+.trk-way b{font-size:1.15rem;letter-spacing:1px}
 .toast{position:fixed;bottom:90px;inset-inline:16px;margin-inline:auto;max-width:420px;z-index:120;background:#0c1a12;color:var(--text);border:1px solid var(--gold);padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);font-weight:700;line-height:1.7;text-align:center}
 .err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
 .co .btn{width:100%;text-align:center;border:0}
@@ -238,6 +262,7 @@ footer a:hover{color:var(--text)}
       <a href="#offers">العروض</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
+    <button class="trk-btn" id="trkBtn" type="button" hidden>📦 تتبع طلبك</button>
     <button class="cart-btn" id="openCart">🛒 السلة <b id="cnt">0</b></button>
   </div>
 </header>
@@ -320,10 +345,28 @@ footer a:hover{color:var(--text)}
 
 <a class="wa" href="https://wa.me/201026269640" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
 
+<div class="inv-modal" id="trkModal" hidden>
+  <div class="inv-wrap">
+    <div class="inv-paper">
+      <h2 style="color:#2b5340">تتبع طلبك</h2>
+      <p style="color:#566;font-size:.9rem;margin:4px 0 12px">اكتبي رقم الطلب (موجود في الفاتورة) ورقم التليفون اللي سجلتيه.</p>
+      <form class="trk-form" id="trkForm">
+        <label>رقم الطلب<input id="t_id" dir="ltr" placeholder="SH-0001" autocomplete="off" required></label>
+        <label>رقم التليفون<input id="t_phone" type="tel" inputmode="tel" required></label>
+        <button class="btn btn-green" type="submit">تتبع</button>
+      </form>
+      <p id="t_err" role="alert"></p>
+      <div id="trkRes"></div>
+    </div>
+    <div class="inv-actions"><button class="btn btn-green" id="trkClose" type="button">إغلاق</button></div>
+  </div>
+</div>
 <div class="inv-modal" id="invModal" hidden>
   <div class="inv-wrap">
     <div class="inv-paper" id="invBox"></div>
+    <p class="inv-hint" id="invHint" hidden>الطلب لسه ما اتبعتش. دوسي «إرسال الطلب على واتساب» لإكماله.</p>
     <div class="inv-actions">
+      <button class="btn btn-green" id="invSend" type="button" hidden>إرسال الطلب على واتساب</button>
       <button class="btn btn-gold" id="invPrint" type="button">طباعة / حفظ PDF</button>
       <button class="btn btn-green" id="invClose" type="button">إغلاق</button>
     </div>
@@ -511,6 +554,7 @@ function drawCart(){
 let cartRows=[],cartSum=0,cartDep=0;
 const DEP_RATE=0.25;
 const FREE_SHIP=1500;
+const ORDERS_URL_G=(window.SHK&&window.SHK.ORDERS_URL)||'';
 /* ===== بيانات الدفع: اكتبي هنا رقم InstaPay / فودافون كاش لو عايزة تظهر للعميل ===== */
 const PAY_NUM='01026269640';
 const PAY_INFO='حوّلي مبلغ العربون عبر فودافون كاش على الرقم التالي:';
@@ -566,7 +610,7 @@ $('#coForm').addEventListener('submit',e=>{
   const inv={rows:cartRows.map(r=>({n:r.n,q:r.q,p:r.p})),total:cartSum,dep:cartDep,name,phone,gov,addr,note:v('#f_note'),
     date:new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}),id:''};
   const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t);inv.id='WEB-'+new Date().toTimeString().slice(0,8).replace(/:/g,'');showInvoice(inv)};
+  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t);$('#invSend').hidden=true;$('#invHint').hidden=true};
   const legacy=()=>{
     // بدون سيرفر: موبايل = مشاركة الصورة والنص معًا، وغير كده فتح واتساب بنص الطلب
     if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -579,8 +623,13 @@ $('#coForm').addEventListener('submit',e=>{
       finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
     }
   };
+  const legacyStart=()=>{
+    // الفاتورة تظهر الأول، وإرسال واتساب خطوة بزر جواها (عشان تبويب واتساب ما يخفيش الفاتورة)
+    inv.id='WEB-'+new Date().toTimeString().slice(0,8).replace(/:/g,'');
+    showInvoice(inv);$('#invHint').hidden=false;$('#invSend').hidden=false;$('#invSend').onclick=legacy;
+  };
   const ORDERS_URL=(window.SHK&&window.SHK.ORDERS_URL)||'';
-  if(!ORDERS_URL){legacy();return}
+  if(!ORDERS_URL){legacyStart();return}
   // مع السيرفر: الطلب والإيصال يتسجلوا في الشيت ويوصل إيميل
   const btn=$('#coSend'),btnTxt=btn.textContent;btn.disabled=true;btn.textContent='جاري إرسال الطلب...';
   const payload={action:'order',name,phone,wa:v('#f_wa'),gov,address:addr,note:v('#f_note'),
@@ -600,7 +649,7 @@ $('#coForm').addEventListener('submit',e=>{
       $('#drawer header h3').textContent='✅ تم الطلب';$('#coForm').reset();
       inv.id=res.id;showInvoice(inv);
     }).catch(()=>{
-      toast('تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.');legacy();
+      toast('تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.');legacyStart();
     }).finally(()=>{btn.disabled=false;btn.textContent=btnTxt});
 });
 let lastInv=null;
@@ -609,7 +658,7 @@ function showInvoice(o){
   const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const box=$('#invBox');box.replaceChildren();
   const logo=document.querySelector('.logo img').cloneNode();logo.className='inv-logo';logo.removeAttribute('id');
-  const meta=E('div','inv-meta');meta.append(E('h2',null,'فاتورة طلب'),E('div',null,'رقم الطلب: '+o.id),E('div',null,'التاريخ: '+o.date));
+  const meta=E('div','inv-meta');meta.append(E('h2',null,'فاتورة طلب'),E('div',null,'رقم الطلب: '+o.id),E('div',null,'التاريخ: '+o.date),E('div',null,'رقم البوليصة: '+(o.waybill||'يُحدد عند الشحن')));
   const head=E('div','inv-head');head.append(meta,logo);
   const cust=E('div','inv-cust');cust.append(E('b',null,'بيانات العميل'),E('div',null,o.name),E('div',null,'التليفون: '+o.phone),E('div',null,o.gov+' - '+o.addr));
   if(o.note)cust.append(E('div',null,'ملاحظات: '+o.note));
@@ -620,13 +669,45 @@ function showInvoice(o){
   tb.append(th,tbd);
   const tot=E('div','inv-tot');
   [['إجمالي الطلب',money(o.total),''],['العربون 25% (فودافون كاش - بانتظار التأكيد)',money(o.dep),''],...(o.total>=FREE_SHIP?[['الشحن','مجاني','']]:[]),['المتبقي عند الاستلام',money(o.total-o.dep),'big']].forEach(([l,v,c])=>{const d=E('div',c);d.append(E('span',null,l),E('b',null,v));tot.append(d)});
-  const note=E('div','inv-note','شكرًا لاختيارك شيتاكي. هتتأكد بيانات التحويل ونتواصل معاكي لتأكيد الشحن. للاستفسار: '+PAY_NUM+' | www.shiitakee.com');
+  const note=E('div','inv-note','شكرًا لاختيارك شيتاكي. هتتأكد بيانات التحويل ونتواصل معاكي لتأكيد الشحن. للاستفسار: '+PAY_NUM+' | www.shiitakee.com'+(ORDERS_URL_G?'\n\nلمتابعة طلبك وبوليصة الشحن استخدمي زر «تتبع طلبك» في الموقع برقم الطلب ورقم التليفون.':''));
   box.append(head,cust,tb,tot,note);
   $('#invModal').hidden=false;
 }
 $('#invPrint').onclick=()=>window.print();
-$('#invClose').onclick=()=>{$('#invModal').hidden=true};
+$('#invClose').onclick=()=>{$('#invModal').hidden=true;$('#invSend').hidden=true;$('#invHint').hidden=true};
 $('#doneInv').onclick=()=>{if(lastInv)showInvoice(lastInv)};
+const TRK_STEPS=['جديد','تم تأكيد العربون','تم الشحن','تم التسليم'];
+if(ORDERS_URL_G)$('#trkBtn').hidden=false;
+$('#trkBtn').onclick=()=>{$('#trkModal').hidden=false};
+$('#trkClose').onclick=()=>{$('#trkModal').hidden=true};
+$('#trkForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const err=$('#t_err'),res=$('#trkRes');err.textContent='';res.replaceChildren();
+  const id=$('#t_id').value.trim().toUpperCase(),ph=$('#t_phone').value.trim();
+  if(!id||ph.replace(/\D/g,'').length<10){err.textContent='اكتبي رقم الطلب ورقم التليفون بشكل صحيح';return}
+  const b=$('#trkForm button');b.disabled=true;
+  try{
+    const r=await (await fetch(ORDERS_URL_G,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'track',id,phone:ph})})).json();
+    if(!r.ok){err.textContent='مفيش طلب بالبيانات دي. اتأكدي من رقم الطلب ورقم التليفون.';return}
+    renderTrack(r.order);
+  }catch(_){err.textContent='تعذر الاتصال، جربي تاني بعد شوية.'}
+  finally{b.disabled=false}
+});
+function renderTrack(o){
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const res=$('#trkRes');res.replaceChildren();
+  const h=E('div','trk-h');h.append(E('b',null,'طلب '+o.id),E('span',null,String(o.date)));res.append(h);
+  if(o.status==='ملغي'){res.append(E('div','trk-cancel','تم إلغاء هذا الطلب. للاستفسار كلمينا على '+PAY_NUM))}
+  else{
+    const ul=E('ul','trk-steps'),cur=Math.max(0,TRK_STEPS.indexOf(o.status));
+    TRK_STEPS.forEach((n,i)=>ul.append(E('li',i<cur?'done':i===cur?'cur':'',n)));
+    res.append(ul);
+  }
+  const w=E('div','trk-way');w.append('رقم بوليصة الشحن: ',E('b',null,o.waybill||'لسه ما اتحددش، هيظهر بعد الشحن'));res.append(w);
+  const btn=E('button','btn btn-gold','عرض الفاتورة');btn.type='button';btn.style.border='0';
+  btn.onclick=()=>{$('#trkModal').hidden=true;showInvoice({rows:(o.items||[]).map(i=>({n:i.n,q:i.q,p:i.p})),total:Number(o.total),dep:Number(o.deposit),name:o.name,phone:String(o.phone),gov:o.gov,addr:o.address,note:o.note,date:String(o.date),id:o.id,waybill:o.waybill})};
+  res.append(btn);
+}
 async function imgToJpeg(file,max=1400){
   try{
     const bm=await createImageBitmap(file,{imageOrientation:'from-image'});
