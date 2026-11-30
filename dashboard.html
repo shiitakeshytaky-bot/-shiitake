@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة طلبات شيتاكي</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12251b;--bg2:#1a3326;--card:#234433;--card2:#2b5340;--text:#f3ead7;--muted:#b9c7b4;--gold:#d9a441;--gold2:#f0c46a;--red:#c8553d;--green:#6fae7a}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.wrap{width:min(1300px,94%);margin-inline:auto;padding:20px 0 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+header.top h1{font-size:1.6rem;color:var(--gold2)}
+.btn{background:var(--card2);padding:8px 18px;border-radius:12px;font-weight:700}
+.btn.gold{background:linear-gradient(145deg,var(--gold2),#b98626);color:#2a1d05}
+.btn:disabled{opacity:.5}
+.login{max-width:380px;margin:12vh auto;background:var(--bg2);padding:28px;border-radius:20px;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px;text-align:center}
+.login input{padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:var(--bg);outline:none;text-align:center}
+.login input:focus{border-color:var(--gold)}
+.err{color:#ff9d8a;min-height:1.3em;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border-radius:18px;padding:16px;border:1px solid rgba(255,255,255,.07)}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:1.7rem;color:var(--gold2)}
+.panel{background:var(--bg2);border-radius:18px;padding:16px;margin-bottom:20px;border:1px solid rgba(255,255,255,.07)}
+.panel h2{font-size:1.05rem;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.78rem;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:56px;background:linear-gradient(180deg,var(--gold2),#8a6418);border-radius:8px 8px 0 0;min-height:3px}
+.bar b{color:var(--text);font-size:.8rem}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tools input[type=search]{flex:1;min-width:200px;padding:10px 16px;border-radius:30px;border:1px solid rgba(255,255,255,.14);background:var(--bg);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--bg);padding:6px 14px;border-radius:30px;border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:.9rem;color:var(--muted)}
+.chip.on{background:var(--gold);color:#2a1d05;border-color:transparent}
+.tablewrap{overflow-x:auto;border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:920px;background:var(--bg2)}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;font-size:.92rem}
+th{background:var(--card2);position:sticky;top:0;white-space:nowrap}
+td.items{white-space:pre-line;max-width:260px}
+td.addr{max-width:240px}
+td a{color:var(--gold2)}
+select.st{background:var(--bg);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:5px 8px}
+.s-جديد{border-color:var(--gold)!important}
+.s-تم{border-color:var(--green)!important}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin-inline:auto;width:max-content;max-width:90%;background:#0c1a12;border:1px solid var(--gold);padding:10px 20px;border-radius:14px;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginBox" class="login">
+    <h1 style="color:var(--gold2)">لوحة طلبات شيتاكي</h1>
+    <p style="color:var(--muted)">أدخلي كلمة سر اللوحة</p>
+    <input id="key" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button class="btn gold" id="loginBtn">دخول</button>
+    <p class="err" id="loginErr"></p>
+  </div>
+
+  <div id="app" hidden>
+    <header class="top">
+      <h1>📦 لوحة طلبات شيتاكي</h1>
+      <div class="tools" style="margin:0">
+        <button class="btn" id="refresh">تحديث</button>
+        <button class="btn gold" id="csv">تصدير Excel (CSV)</button>
+        <button class="btn" id="logout">خروج</button>
+      </div>
+    </header>
+    <section class="stats" id="stats"></section>
+    <section class="panel"><h2>الطلبات آخر 7 أيام</h2><div class="bars" id="bars"></div></section>
+    <section>
+      <div class="tools">
+        <input id="q" type="search" placeholder="بحث بالاسم أو التليفون أو رقم الطلب أو المحافظة">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>التليفون</th><th>المحافظة</th><th>العنوان</th><th>المنتجات</th><th>الإجمالي</th><th>العربون</th><th>الإيصال</th><th>الحالة</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const URL_=(window.SHK&&window.SHK.ORDERS_URL)||'';
+const $=s=>document.querySelector(s);
+let KEY='',orders=[],statuses=[],filter='الكل',term='';
+try{KEY=sessionStorage.getItem('shk_key')||''}catch(_){}
+
+const money=n=>Number(n||0).toLocaleString('ar-EG')+' جنيه';
+function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});kids.forEach(k=>e.append(k));return e}
+function toast(t){const d=el('div',{className:'toast',textContent:t});document.body.append(d);setTimeout(()=>d.remove(),3000)}
+
+async function api(body){
+  if(!URL_)throw new Error('no_url');
+  const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:KEY})});
+  return r.json();
+}
+async function load(){
+  $('#refresh').disabled=true;
+  try{
+    const r=await api({action:'list'});
+    if(!r.ok){if(r.error==='unauthorized'){logout();$('#loginErr').textContent='كلمة السر غير صحيحة';return false}throw new Error(r.error)}
+    orders=r.orders;statuses=r.statuses;render();return true;
+  }catch(e){
+    toast(URL_?'تعذر تحميل الطلبات، تأكدي من الإنترنت ورابط السكريبت':'لم يتم ضبط ORDERS_URL في config.js');return false;
+  }finally{$('#refresh').disabled=false}
+}
+function logout(){KEY='';try{sessionStorage.removeItem('shk_key')}catch(_){};$('#app').hidden=true;$('#loginBox').hidden=false}
+
+$('#loginBtn').onclick=async()=>{
+  KEY=$('#key').value;$('#loginErr').textContent='';
+  if(!KEY){$('#loginErr').textContent='اكتبي كلمة السر';return}
+  if(!URL_){$('#loginErr').textContent='لم يتم ضبط ORDERS_URL في config.js';return}
+  $('#loginBtn').disabled=true;
+  const ok=await load();
+  $('#loginBtn').disabled=false;
+  if(ok){try{sessionStorage.setItem('shk_key',KEY)}catch(_){};$('#loginBox').hidden=true;$('#app').hidden=false}
+};
+$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
+$('#logout').onclick=logout;$('#refresh').onclick=load;
+$('#q').addEventListener('input',e=>{term=e.target.value.trim();render()});
+
+function render(){
+  // إحصائيات
+  const live=orders.filter(o=>o.status!=='ملغي');
+  const sum=k=>live.reduce((a,o)=>a+Number(o[k]||0),0);
+  const today=new Date().toLocaleDateString('sv-SE');
+  const todayN=orders.filter(o=>String(o.date).slice(0,10)===today).length;
+  const newN=orders.filter(o=>o.status==='جديد').length;
+  $('#stats').replaceChildren(...[
+    ['إجمالي الطلبات',orders.length],['طلبات جديدة',newN],['طلبات اليوم',todayN],
+    ['قيمة المبيعات',money(sum('total'))],['العربونات المحصّلة',money(sum('deposit'))],['المتبقي عند الاستلام',money(sum('rest'))]
+  ].map(([l,v])=>el('div',{className:'stat'},el('small',{textContent:l}),el('b',{textContent:String(v)}))));
+  // رسم 7 أيام
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toLocaleDateString('sv-SE'))}
+  const cnt=days.map(d=>orders.filter(o=>String(o.date).slice(0,10)===d).length),mx=Math.max(1,...cnt);
+  $('#bars').replaceChildren(...days.map((d,i)=>el('div',{className:'bar'},el('b',{textContent:String(cnt[i])}),el('i',{style:'height:'+Math.round(cnt[i]/mx*100)+'%'}),el('span',{textContent:d.slice(5)}))));
+  // فلاتر الحالة
+  const names=['الكل',...statuses];
+  $('#chips').replaceChildren(...names.map(n=>{const c=el('button',{className:'chip'+(n===filter?' on':''),textContent:n+(n==='الكل'?'':' ('+orders.filter(o=>o.status===n).length+')')});c.onclick=()=>{filter=n;render()};return c}));
+  // الجدول
+  const t=term.toLowerCase();
+  const list=orders.filter(o=>(filter==='الكل'||o.status===filter)&&(!t||[o.id,o.name,o.phone,o.gov,o.address].join(' ').toLowerCase().includes(t)));
+  if(!list.length){$('#rows').replaceChildren(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:'لا توجد طلبات مطابقة'})));return}
+  $('#rows').replaceChildren(...list.map(o=>{
+    const sel=el('select',{className:'st s-'+String(o.status).split(' ')[0]});
+    statuses.forEach(s=>sel.append(el('option',{value:s,textContent:s,selected:s===o.status})));
+    sel.onchange=async()=>{
+      sel.disabled=true;
+      try{const r=await api({action:'status',id:o.id,status:sel.value});if(!r.ok)throw 0;o.status=sel.value;toast('تم تحديث الحالة');render()}
+      catch(_){sel.value=o.status;toast('تعذر تحديث الحالة')}finally{sel.disabled=false}
+    };
+    const rc=o.receipt&&/^https:\/\//.test(o.receipt)?el('a',{href:o.receipt,target:'_blank',rel:'noopener',textContent:'عرض'}):el('span',{textContent:'-'});
+    const ph=el('a',{href:'tel:'+o.phone,textContent:String(o.phone)});
+    return el('tr',{},
+      el('td',{textContent:o.id}),el('td',{textContent:o.date}),el('td',{textContent:o.name}),el('td',{},ph),
+      el('td',{textContent:o.gov}),el('td',{className:'addr',textContent:o.address+(o.note?' — '+o.note:'')}),
+      el('td',{className:'items',textContent:o.items}),el('td',{textContent:money(o.total)}),el('td',{textContent:money(o.deposit)}),
+      el('td',{},rc),el('td',{},sel));
+  }));
+}
+
+$('#csv').onclick=()=>{
+  const H=['رقم الطلب','التاريخ','الاسم','التليفون','واتساب','المحافظة','العنوان','ملاحظات','المنتجات','الإجمالي','العربون','المتبقي','صورة الإيصال','الحالة'];
+  const K=['id','date','name','phone','wa','gov','address','note','items','total','deposit','rest','receipt','status'];
+  const cell=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv='﻿'+[H,...orders.map(o=>K.map(k=>o[k]))].map(r=>r.map(cell).join(',')).join('\r\n');
+  const a=el('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),download:'shiitakee-orders-'+new Date().toLocaleDateString('sv-SE')+'.csv'});
+  document.body.append(a);a.click();a.remove();
+};
+
+// دخول تلقائي لو الجلسة محفوظة
+if(KEY&&URL_){load().then(ok=>{if(ok){$('#loginBox').hidden=true;$('#app').hidden=false}})}
+setInterval(()=>{if(KEY&&!$('#app').hidden)load()},120000);
+</script>
+</body>
+</html>

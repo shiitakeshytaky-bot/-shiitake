@@ -6,6 +6,7 @@
 <title>شيتاكي | منتجات طبيعية وعسل وزيوت وأعشاب</title>
 <meta name="description" content="شيتاكي: عسل طبيعي، ماء أعشاب، زيوت، أعشاب ومكملات طبيعية. الدفع عند الاستلام وتوصيل لكل المحافظات.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -163,6 +164,12 @@ footer a:hover{color:var(--text)}
 .paynum button{background:var(--card2);color:var(--text);padding:6px 14px;border-radius:20px;font-weight:700}
 .hint{font-size:.82rem;color:var(--muted);line-height:1.6}
 .co input[type=file]{padding:8px}
+.done{flex:1;overflow:auto;padding:30px 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+.done[hidden]{display:none}
+.done h4{font-size:1.4rem;color:var(--gold2)}
+.done .oid{font-size:1.6rem;font-weight:900;letter-spacing:2px;background:var(--bg);padding:8px 22px;border-radius:14px;border:1px solid rgba(217,164,65,.4)}
+.done p{color:var(--muted);max-width:320px}
+.done .btn{text-decoration:none;border:0}
 .toast{position:fixed;bottom:90px;inset-inline:16px;margin-inline:auto;max-width:420px;z-index:120;background:#0c1a12;color:var(--text);border:1px solid var(--gold);padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);font-weight:700;line-height:1.7;text-align:center}
 .err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
 .co .btn{width:100%;text-align:center;border:0}
@@ -325,6 +332,15 @@ footer a:hover{color:var(--text)}
     <p class="err" id="coErr" role="alert"></p>
     <button class="btn btn-green" id="coSend" type="submit">تأكيد الطلب وإرسال على واتساب</button>
   </form>
+
+  <div class="done" id="coDone" hidden>
+    <div style="font-size:3rem">✅</div>
+    <h4>تم استلام طلبك</h4>
+    <div class="oid" id="doneId" dir="ltr"></div>
+    <p>سجلنا طلبك وصورة التحويل. هنراجع العربون ونتواصل معاكي لتأكيد الشحن. تقدري كمان تبعتي لنا على واتساب.</p>
+    <a class="btn btn-green" id="doneWa" target="_blank" rel="noopener">تابعي على واتساب</a>
+    <button class="btn btn-gold" id="doneClose" type="button">رجوع للمتجر</button>
+  </div>
 </aside>
 
 <script>
@@ -455,7 +471,7 @@ let cartRows=[],cartSum=0,cartDep=0;
 const DEP_RATE=0.25;
 /* ===== بيانات الدفع: اكتبي هنا رقم InstaPay / فودافون كاش لو عايزة تظهر للعميل ===== */
 const PAY_NUM='01026269640';
-const PAY_INFO='حوّلي مبلغ العربون على الرقم التالي:';
+const PAY_INFO='حوّلي مبلغ العربون عبر فودافون كاش على الرقم التالي:';
 $('#payInfo').textContent=PAY_INFO;$('#payNum').textContent=PAY_NUM;
 $('#copyNum').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(PAY_NUM);e.target.textContent='✓ تم النسخ'}catch(_){e.target.textContent=PAY_NUM}
@@ -470,7 +486,7 @@ function showForm(){
   $('#coForm').scrollTop=0;
 }
 function showCart(){
-  $('#items').hidden=false;$('#totalBox').hidden=false;$('#coForm').hidden=true;
+  $('#items').hidden=false;$('#totalBox').hidden=false;$('#coForm').hidden=true;$('#coDone').hidden=true;
   $('#drawer header h3').textContent='🛒 سلة المشتريات';
 }
 $('#checkout').addEventListener('click',showForm);
@@ -504,20 +520,57 @@ $('#coForm').addEventListener('submit',e=>{
     v('#f_wa')?`واتساب: ${v('#f_wa')}`:'',
     `المحافظة: ${gov}`,`العنوان: ${addr}`,
     v('#f_note')?`ملاحظات: ${v('#f_note')}`:'',
-    '',`تم تحويل العربون على ${PAY_NUM} وصورة الإيصال مرفقة.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+    '',`تم تحويل العربون عبر فودافون كاش على ${PAY_NUM} وصورة الإيصال مرفقة.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
   const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t)};
-  // موبايل: مشاركة الصورة والنص معًا. غير كده: فتح واتساب بالنص وتعليمات إرفاق الصورة
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],text:msg}).then(()=>finish('تم تجهيز الطلب. تأكدي إنك بعتيه لمحادثة شيتاكي على '+PAY_NUM)).catch(er=>{
-      if(er&&er.name==='AbortError'){$('#coErr').textContent='تم إلغاء الإرسال. دوسي تأكيد الطلب تاني لما تكوني جاهزة.';return}
-      window.open(waUrl,'_blank','noopener');finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
-    });
-  }else{
-    window.open(waUrl,'_blank','noopener');
-    finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
-  }
+  const legacy=()=>{
+    // بدون سيرفر: موبايل = مشاركة الصورة والنص معًا، وغير كده فتح واتساب بنص الطلب
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],text:msg}).then(()=>finish('تم تجهيز الطلب. تأكدي إنك بعتيه لمحادثة شيتاكي على '+PAY_NUM)).catch(er=>{
+        if(er&&er.name==='AbortError'){$('#coErr').textContent='تم إلغاء الإرسال. دوسي تأكيد الطلب تاني لما تكوني جاهزة.';return}
+        window.open(waUrl,'_blank','noopener');finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
+      });
+    }else{
+      window.open(waUrl,'_blank','noopener');
+      finish('اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.');
+    }
+  };
+  const ORDERS_URL=(window.SHK&&window.SHK.ORDERS_URL)||'';
+  if(!ORDERS_URL){legacy();return}
+  // مع السيرفر: الطلب والإيصال يتسجلوا في الشيت ويوصل إيميل
+  const btn=$('#coSend'),btnTxt=btn.textContent;btn.disabled=true;btn.textContent='جاري إرسال الطلب...';
+  const payload={action:'order',name,phone,wa:v('#f_wa'),gov,address:addr,note:v('#f_note'),
+    items:cartRows.map(r=>({n:r.n,q:r.q,p:r.p}))};
+  const snap={name,total:cartSum,dep:cartDep};
+  let saved=false;
+  imgToJpeg(file).then(rc=>{payload.receipt=rc;
+    return fetch(ORDERS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})})
+   .then(r=>r.json()).then(res=>{
+      if(!res||!res.ok)throw new Error('save');
+      saved=true;
+      const t=`طلب رقم ${res.id} من موقع شيتاكي\nالاسم: ${snap.name}\nالإجمالي: ${snap.total} جنيه\nالعربون (فودافون كاش): ${snap.dep} جنيه\nرفعت صورة الإيصال على الموقع.`;
+      $('#doneId').textContent=res.id;
+      $('#doneWa').href=`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+      cart=[];save();drawCart();
+      $('#items').hidden=true;$('#totalBox').hidden=true;$('#coForm').hidden=true;$('#coDone').hidden=false;
+      $('#drawer header h3').textContent='✅ تم الطلب';$('#coForm').reset();
+    }).catch(()=>{
+      toast('تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.');legacy();
+    }).finally(()=>{btn.disabled=false;btn.textContent=btnTxt});
 });
+async function imgToJpeg(file,max=1400){
+  try{
+    const bm=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const k=Math.min(1,max/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    return{b64:c.toDataURL('image/jpeg',.82).split(',')[1],mime:'image/jpeg',name:'receipt.jpg'};
+  }catch(_){
+    const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+    return{b64:String(d).split(',')[1],mime:file.type,name:file.name};
+  }
+}
+
 $('#items').addEventListener('click',e=>{
   const t=e.target,id=+(t.dataset.p||t.dataset.m||t.dataset.r);if(!id)return;
   const x=cart.find(i=>i.id===id);
@@ -525,7 +578,7 @@ $('#items').addEventListener('click',e=>{
   save();drawCart();
 });
 const open=v=>{$('#drawer').classList.toggle('show',v);$('#ov').classList.toggle('show',v)};
-$('#openCart').onclick=()=>open(true);$('#closeCart').onclick=()=>open(false);$('#ov').onclick=()=>open(false);
+$('#openCart').onclick=()=>{if(!$('#coDone').hidden)showCart();open(true)};$('#doneClose').onclick=()=>{showCart();open(false)};$('#closeCart').onclick=()=>open(false);$('#ov').onclick=()=>open(false);
 drawCart();
 
 /* تأثير الثري دي (ميل + لمعان) */
