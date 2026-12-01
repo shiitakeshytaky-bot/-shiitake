@@ -373,6 +373,62 @@ main{overflow-x:clip}html{overflow-x:hidden}
 .mq-track{animation:mq 32s linear infinite!important}
 .subnav .wrap{flex-wrap:wrap;justify-content:center;overflow:visible;gap:2px 4px}
 .subnav a{padding:5px 12px;font-size:.88rem}
+/* ===== ألوان الهوية (زيتوني من تصميم شيتاكي) ===== */
+:root{
+  --bg:#8f9a58; --bg2:#eef0d6; --card:#f8fbe6; --card2:#e6eac6;
+  --text:#27311a; --muted:#51603a; --gold:#5a6f2a; --gold2:#3f5120;
+  --green:#6b8a3a; --red:#b8442e; --shadow:0 16px 34px rgba(48,58,24,.35);
+  --olive-d:#3b4a1f; --olive-m:#6f8a3b; --cream:#f8fbe6;
+}
+body{background:#8f9a58;background-image:radial-gradient(circle at 50% 8%,rgba(212,224,160,.55),transparent 55%),radial-gradient(circle at 90% 55%,rgba(168,178,119,.6),transparent 50%)}
+.topbar{background:var(--olive-d);color:var(--cream)}
+header{background:rgba(73,88,38,.96);border-bottom:1px solid rgba(248,251,230,.18)}
+.subnav{background:rgba(55,68,28,.65);border-top:1px solid rgba(248,251,230,.14)}
+.subnav a{color:#dfe7bd}.subnav a:hover,.subnav a.on{background:rgba(248,251,230,.16);color:#fff}
+.search input{background:var(--cream);color:var(--text);border-color:transparent}
+.search input::placeholder{color:#7a8656}
+.lang-btn,.trk-btn{background:rgba(248,251,230,.16)!important;color:var(--cream)!important;border-color:rgba(248,251,230,.3)!important}
+.cart-btn,.btn-gold,.fab,.ast-fab{background:linear-gradient(145deg,#9fb55a,#6f8a3b)!important;color:#fff!important;box-shadow:0 6px 0 #435220,0 12px 20px rgba(48,58,24,.4)!important;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn-green{background:linear-gradient(145deg,#4f6a2c,#3b4a1f)!important;color:#fff!important;box-shadow:0 6px 0 #26321a,0 12px 20px rgba(48,58,24,.4)!important}
+.eyebrow{background:rgba(248,251,230,.5);color:var(--olive-d);border-color:rgba(63,81,32,.4)}
+.hero h1{color:#1f2912}.hero h1 em{color:#fff;text-shadow:0 3px 0 rgba(48,58,24,.5)}
+.hero p{color:#2f3b1c}
+.scene figure{border-color:rgba(248,251,230,.9)}
+.trust div,.card,.cat,.pack,.branch,.rev,.ast-it{border:1px solid rgba(63,81,32,.18);box-shadow:0 10px 0 rgba(63,81,32,.35),var(--shadow)}
+.trust div{background:var(--card)}
+.sec-head h2{color:#1f2912}
+.sec-head span,#resCount{color:#2f3b1c!important}
+.ints-h{color:#2a3418}
+.chip{background:var(--cream);color:var(--muted);border-color:rgba(63,81,32,.25)}
+.chip:hover{color:var(--text)}
+.chip.on{background:linear-gradient(145deg,#9fb55a,#6f8a3b);color:#fff;box-shadow:0 4px 0 #435220;border-color:transparent}
+.card .price b,.price b{color:var(--gold2)}
+.add{background:linear-gradient(145deg,#8da24c,#5f7a35);color:#fff}
+.add.ok{background:linear-gradient(145deg,#4f6a2c,#3b4a1f)}
+.badge{background:#b8442e;color:#fff}
+.banner{background:linear-gradient(120deg,#56702d,#3b4a1f);color:var(--cream)}
+.banner h2,.banner p{color:var(--cream)}
+footer{background:var(--olive-d);color:#d5deb0}
+footer h4{color:#f1e7a8}footer a:hover{color:#fff}
+.sbar{background:rgba(59,74,31,.97);border-top-color:rgba(248,251,230,.3);color:var(--cream)}
+.sbar-info b{color:#f1e7a8}.sbar-ship{color:#dfe7bd}
+.drawer{background:var(--card)}.drawer header{background:var(--olive-d);color:var(--cream)}
+.drawer header h3,.drawer header .x{color:var(--cream)}
+.toast{background:var(--olive-d);color:var(--cream)}
+.ast{background:var(--card);border-color:rgba(63,81,32,.4)}
+.ast-head h3{color:var(--gold2)}.ast-head button{background:var(--card2);color:var(--text)}
+.sug{background:var(--card);border-color:rgba(63,81,32,.35)}
+.sug-i{color:var(--text);border-bottom-color:rgba(63,81,32,.12)}.sug-i:hover{background:var(--card2)}
+.sug-all{background:var(--olive-m);color:#fff}
+.ast-form input{background:#fff;color:var(--text);border-color:rgba(63,81,32,.3)}
+.pack h3,.branch h3{color:var(--gold2)}
+.pack li b,.pack-total b,.ast-it b{color:var(--gold2)}
+.wa{box-shadow:0 6px 0 #0f5a2c,0 14px 24px rgba(48,58,24,.45)}
+.drawer .x,.drawer header button{background:rgba(248,251,230,.22)!important;color:var(--cream)!important}
+.co input,.co select,.co textarea,.drawer input,.drawer select,.drawer textarea,.trk input,.modal input{background:#fff!important;color:var(--text)!important;border:1px solid rgba(63,81,32,.3)!important}
+.co input::placeholder,.co textarea::placeholder{color:#8a966a}
+.co .sum,.co .box,.pay,.paybox{background:var(--card2);color:var(--text)}
+.dep-box{background:var(--card2)!important;border-color:rgba(63,81,32,.35)!important;color:var(--text)}.dep-box small,.dep-box p{color:var(--muted)}
 </style>
 </head>
 <body>
