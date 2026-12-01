@@ -25,5 +25,14 @@ window.SHK = {
   // 6) الباقات: الموقع فيه 5 باقات جاهزة (مناعة، شعر وبشرة، مطبخ، دايت، مكسرات). لتغييرها اكتبي قائمتك هنا (ids = أرقام المنتجات).
   PACKAGES: [
     // { ar: 'اسم الباقة', en: 'Bundle name', d: 'وصف قصير', den: 'Short description', ids: [1689, 1029] },
-  ]
+  ],
+
+  // 7) روابط التواصل (فاضي = مخفي). متحطة بالفعل لحسابات شيتاكي.
+  SOCIAL: {
+    facebook: 'https://www.facebook.com/share/1JWvBzuPMq/',
+    instagram: 'https://www.instagram.com/shiitakeffshiitake',
+    tiktok: 'https://www.tiktok.com/@.shiitake0',
+    whatsapp: 'https://wa.me/201026269640',
+    phone: '01026269640'
+  }
 };
