@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{var q=new URLSearchParams(location.search).get('lang');var l=(q==='en'||q==='ar')?q:localStorage.getItem('shk_lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شيتاكي | منتجات طبيعية وعسل وزيوت وأعشاب</title>
 <meta name="description" content="شيتاكي: عسل طبيعي، ماء أعشاب، زيوت، أعشاب ومكملات طبيعية. شحن مجاني للفواتير فوق 1500 جنيه وتوصيل لكل المحافظات.">
@@ -146,8 +147,12 @@ footer a:hover{color:var(--text)}
 .item .rm{background:none;color:var(--red);font-size:1.1rem}
 .total{padding:18px;background:var(--bg);border-top:1px solid rgba(255,255,255,.08)}
 .total .row{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-bottom:12px}
-.ship{font-size:.88rem;font-weight:700;margin:-2px 0 12px;padding:8px 12px;border-radius:12px;background:var(--bg2);color:var(--muted);text-align:center}
+.ship{font-size:.88rem;font-weight:700;margin:-2px 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg2);color:var(--muted);text-align:center}
 .ship.ok{color:#9be3a8;background:rgba(111,174,122,.15)}
+.ship .bar,.sbar-ship .bar{height:10px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:6px}
+.ship .bar i,.sbar-ship .bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s}
+.ship.ok .bar i,.sbar-ship.ok .bar i{background:linear-gradient(90deg,#4a8a5d,#9be3a8)}
+.sbar-ship.ok{color:#9be3a8}
 .total .row.sub{font-size:.95rem;color:var(--gold2);margin-top:-4px}
 .drawer[hidden],.co[hidden],.drawer .items[hidden],.total[hidden]{display:none}
 .co{flex:1;overflow:auto;padding:16px 18px 24px;display:flex;flex-direction:column;gap:12px}
@@ -221,6 +226,44 @@ footer a:hover{color:var(--text)}
 .trk-cancel{background:#fbe6e1;color:#a33;padding:10px 14px;border-radius:10px;font-weight:800;margin:10px 0}
 .trk-way{background:#f3f7f2;border:1px dashed #2b5340;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
 .trk-way b{font-size:1.15rem;letter-spacing:1px}
+.lang-btn{background:var(--card);color:var(--text);padding:9px 14px;border-radius:30px;font-weight:800;border:1px solid rgba(255,255,255,.14);transition:.15s}
+.lang-btn:hover{background:var(--card2)}
+/* الشريط الثابت */
+.sbar{position:fixed;inset-inline:0;bottom:0;z-index:70;background:rgba(12,26,18,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(217,164,65,.35);padding:10px 4%;display:flex;align-items:center;gap:16px;justify-content:space-between;transform:translateY(115%);visibility:hidden;transition:transform .35s,visibility 0s linear .35s;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.sbar.show{transform:none;visibility:visible;transition:transform .35s,visibility 0s}
+.sbar-info{font-weight:700;white-space:nowrap}
+.sbar-info b{color:var(--gold2)}
+.sbar-ship{flex:1;max-width:340px;font-size:.8rem;color:var(--muted);text-align:center}
+.sbar .btn{border:0;padding:10px 22px;white-space:nowrap}
+body.has-sbar{padding-bottom:78px}
+body.has-sbar .wa{bottom:92px}
+body.drawer-open .sbar{display:none}
+@media(max-width:640px){.sbar{flex-wrap:wrap;gap:8px}.sbar-ship{order:3;flex-basis:100%;max-width:none}.sbar .btn{padding:9px 16px}body.has-sbar{padding-bottom:110px}body.has-sbar .wa{bottom:122px}}
+/* أزرار متحركة */
+@keyframes shine{0%{transform:translateX(-140%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes pulse{0%{box-shadow:0 7px 0 #7c5a14,0 0 0 0 rgba(240,196,106,.55)}70%{box-shadow:0 7px 0 #7c5a14,0 0 0 16px rgba(240,196,106,0)}100%{box-shadow:0 7px 0 #7c5a14,0 0 0 0 rgba(240,196,106,0)}}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}}
+@keyframes pop{0%,100%{transform:translateZ(30px) scale(1)}50%{transform:translateZ(30px) scale(1.08)}}
+.pulse{position:relative;overflow:hidden;animation:pulse 2.2s infinite}
+.pulse::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shine 3s infinite;pointer-events:none}
+.pulse:active{animation:none}
+.cart-btn.bump{animation:bump .5s}
+.add.ok{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){.pulse,.pulse::after,.cart-btn.bump,.add.ok{animation:none}}
+/* يُشترى معًا */
+.fbt{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.15)}
+.fbt h5{color:var(--gold2);font-size:.95rem;margin-bottom:8px}
+.fbt-item{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 0}
+.fbt-item img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.fbt-item span{font-size:.85rem;line-height:1.4}
+.fbt-item small{display:block;color:var(--gold2)}
+.fbt-item button{background:linear-gradient(145deg,#4a8a5d,#2e5e3d);color:#fff;border-radius:10px;padding:6px 12px;font-weight:800}
+/* آراء العملاء */
+.revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;perspective:1000px}
+.rev{background:linear-gradient(160deg,var(--card2),var(--card));border-radius:var(--radius);padding:20px;border:1px solid rgba(255,255,255,.07);box-shadow:0 12px 0 rgba(0,0,0,.28),var(--shadow)}
+.rev .stars{color:var(--gold2);letter-spacing:2px}
+.rev p{margin:10px 0;line-height:1.8}
+.rev small{color:var(--muted)}
 .toast{position:fixed;bottom:90px;inset-inline:16px;margin-inline:auto;max-width:420px;z-index:120;background:#0c1a12;color:var(--text);border:1px solid var(--gold);padding:14px 18px;border-radius:16px;box-shadow:var(--shadow);font-weight:700;line-height:1.7;text-align:center}
 .err{color:#ff9d8a;font-weight:700;min-height:1.2em;font-size:.9rem}
 .co .btn{width:100%;text-align:center;border:0}
@@ -262,6 +305,7 @@ footer a:hover{color:var(--text)}
       <a href="#offers">العروض</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
+    <button class="lang-btn" id="langBtn" type="button" aria-label="Language">EN</button>
     <button class="trk-btn" id="trkBtn" type="button" hidden>📦 تتبع طلبك</button>
     <button class="cart-btn" id="openCart">🛒 السلة <b id="cnt">0</b></button>
   </div>
@@ -274,7 +318,7 @@ footer a:hover{color:var(--text)}
     <h1>منتجات طبيعية <em>مختارة بعناية</em> لصحتك وجمالك</h1>
     <p>عسل طبيعي، ماء أعشاب مقطر، زيوت وأعشاب ومكملات طبيعية. اطلب الآن واستمتع بشحن مجاني للفواتير فوق 1500 جنيه.</p>
     <div class="cta">
-      <a href="#shop" class="btn btn-gold">تسوق الآن</a>
+      <a href="#shop" class="btn btn-gold pulse">تسوق الآن</a>
       <a href="https://wa.me/201026269640" target="_blank" rel="noopener" class="btn btn-green">اطلب على واتساب</a>
     </div>
   </div>
@@ -317,6 +361,10 @@ footer a:hover{color:var(--text)}
     <button class="btn btn-gold" id="showOffers">شوف العروض</button>
   </div>
 </div></section>
+<section id="reviews" hidden><div class="wrap">
+  <div class="sec-head rv"><h2>آراء عملائنا</h2></div>
+  <div class="revs" id="revGrid"></div>
+</div></section>
 </main>
 
 <footer id="contact">
@@ -345,6 +393,11 @@ footer a:hover{color:var(--text)}
 
 <a class="wa" href="https://wa.me/201026269640" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
 
+<div class="sbar" id="sbar" aria-live="polite">
+  <div class="sbar-info"><b id="sbCount">0</b> <span>منتج في السلة</span> · <b id="sbTotal"></b></div>
+  <div class="sbar-ship" id="sbShip"><div class="bar"><i id="sbFill"></i></div><span id="sbTxt"></span></div>
+  <button class="btn btn-gold pulse" id="sbOpen" type="button">عرض السلة وإتمام الطلب</button>
+</div>
 <div class="inv-modal" id="trkModal" hidden>
   <div class="inv-wrap">
     <div class="inv-paper">
@@ -379,7 +432,7 @@ footer a:hover{color:var(--text)}
   <div class="total" id="totalBox">
     <div class="row"><span>الإجمالي</span><span id="sum">0 جنيه</span></div>
     <div class="row sub"><span>عربون 25% (يُدفع مقدمًا)</span><span id="dep0">0 جنيه</span></div>
-    <div class="ship" id="shipMsg"></div>
+    <div class="ship" id="shipMsg"><div class="bar"><i id="shipFill"></i></div><span id="shipTxt"></span></div>
     <button class="btn btn-green" id="checkout" type="button">إتمام الطلب</button>
   </div>
 
@@ -392,7 +445,7 @@ footer a:hover{color:var(--text)}
     <label>المحافظة
       <select id="f_gov" required>
         <option value="">اختاري المحافظة</option>
-        <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>القليوبية</option><option>الشرقية</option><option>الدقهلية</option><option>الغربية</option><option>المنوفية</option><option>البحيرة</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>الفيوم</option><option>بني سويف</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option><option>شمال سيناء</option><option>جنوب سيناء</option>
+        <option value="القاهرة">القاهرة</option><option value="الجيزة">الجيزة</option><option value="الإسكندرية">الإسكندرية</option><option value="القليوبية">القليوبية</option><option value="الشرقية">الشرقية</option><option value="الدقهلية">الدقهلية</option><option value="الغربية">الغربية</option><option value="المنوفية">المنوفية</option><option value="البحيرة">البحيرة</option><option value="كفر الشيخ">كفر الشيخ</option><option value="دمياط">دمياط</option><option value="بورسعيد">بورسعيد</option><option value="الإسماعيلية">الإسماعيلية</option><option value="السويس">السويس</option><option value="الفيوم">الفيوم</option><option value="بني سويف">بني سويف</option><option value="المنيا">المنيا</option><option value="أسيوط">أسيوط</option><option value="سوهاج">سوهاج</option><option value="قنا">قنا</option><option value="الأقصر">الأقصر</option><option value="أسوان">أسوان</option><option value="البحر الأحمر">البحر الأحمر</option><option value="الوادي الجديد">الوادي الجديد</option><option value="مطروح">مطروح</option><option value="شمال سيناء">شمال سيناء</option><option value="جنوب سيناء">جنوب سيناء</option>
       </select>
     </label>
     <label>العنوان بالتفصيل<textarea id="f_addr" rows="3" required placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea></label>
@@ -425,6 +478,9 @@ footer a:hover{color:var(--text)}
 </aside>
 
 <script>
+const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar')return q;return localStorage.getItem('shk_lang')==='en'?'en':'ar'}catch(_){return 'ar'}})();
+const LOC=LANG==='en'?'en-GB':'ar-EG';
+const CFG=window.SHK||{};
 const U='https://www.shiitakee.com/wp-content/uploads/';
 const WA='201026269640';
 
@@ -468,7 +524,7 @@ const P=[
  {id:17811,n:'بروكلي - 125جم',c:'الأعشاب الطبيعية',p:295,i:'2026/10/بروكلي-1-300x300.jpg'}
 ];
 
-const money=n=>n.toLocaleString('ar-EG')+' جنيه';
+const money=n=>LANG==='en'?'EGP '+Number(n).toLocaleString('en-US'):Number(n).toLocaleString('ar-EG')+' جنيه';
 const img=p=>U+p;
 const $=s=>document.querySelector(s);
 
@@ -487,7 +543,7 @@ function renderFilters(){
 function match(p){
   if(onlyOffers && !p.o) return false;
   const catOk = cat==='الكل' || p.c===cat || (CATS.find(x=>x.n===cat)&&p.c===cat.replace('عسل طبيعي','عسل طبيعى'));
-  return catOk && (!term || p.n.includes(term) || p.c.includes(term));
+  return catOk && (!term || p.n.includes(term) || p.c.includes(term) || (p.e||'').toLowerCase().includes(term.toLowerCase()));
 }
 function renderGrid(){
   const list=P.filter(match);
@@ -529,7 +585,12 @@ $('#grid').addEventListener('click',e=>{
 
 /* السلة */
 function save(){localStorage.setItem('shk_cart',JSON.stringify(cart))}
-function add(id){const x=cart.find(i=>i.id===id);x?x.q++:cart.push({id,q:1});save();drawCart();}
+function add(id){
+  const x=cart.find(i=>i.id===id);x?x.q++:cart.push({id,q:1});save();drawCart();
+  const p=P.find(y=>y.id===id);
+  px('AddToCart',{content_ids:[String(id)],content_name:p?p.n:'',content_type:'product',value:p?p.p:0,currency:'EGP'});
+  const cb=$('#openCart');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');
+}
 function drawCart(){
   const rows=cart.map(i=>({...P.find(p=>p.id===i.id),q:i.q})).filter(r=>r.n);
   $('#cnt').textContent=rows.reduce((a,r)=>a+r.q,0);
@@ -542,13 +603,18 @@ function drawCart(){
   const dep=Math.ceil(sum*DEP_RATE);
   $('#sum').textContent=money(sum);
   $('#dep0').textContent=money(dep);
-  const sm=$('#shipMsg');
-  sm.hidden=!rows.length;sm.classList.toggle('ok',sum>=FREE_SHIP);
-  sm.textContent=sum>=FREE_SHIP?'🎉 طلبك مؤهل للشحن المجاني':`أضيفي ${money(FREE_SHIP-sum)} للحصول على شحن مجاني`;
+  const okS=sum>=FREE_SHIP,pct=Math.min(100,Math.round(sum/FREE_SHIP*100));
+  const sTxt=okS?'🎉 طلبك مؤهل للشحن المجاني':`أضيفي ${money(FREE_SHIP-sum)} للحصول على شحن مجاني`;
+  const sm=$('#shipMsg');sm.hidden=!rows.length;sm.classList.toggle('ok',okS);
+  $('#shipFill').style.width=pct+'%';$('#shipTxt').textContent=sTxt;
+  $('#sbFill').style.width=pct+'%';$('#sbTxt').textContent=sTxt;$('#sbShip').classList.toggle('ok',okS);
+  $('#sbCount').textContent=rows.reduce((a,r)=>a+r.q,0);$('#sbTotal').textContent=money(sum);
+  $('#sbar').classList.toggle('show',rows.length>0);document.body.classList.toggle('has-sbar',rows.length>0);
   $('#dTotal').textContent=money(sum);$('#dDep').textContent=money(dep);$('#dRest').textContent=money(sum-dep);
   $('#checkout').disabled=!rows.length;
   $('#checkout').style.opacity=rows.length?1:.5;
   cartRows=rows;cartSum=sum;cartDep=dep;
+  renderFbt(rows);
   if(!rows.length&&!$('#coForm').hidden)showCart();
 }
 let cartRows=[],cartSum=0,cartDep=0;
@@ -567,6 +633,7 @@ function toast(t,ms=7000){const d=document.createElement('div');d.className='toa
 
 function showForm(){
   if(!cartRows.length)return;
+  px('InitiateCheckout',{value:cartSum,currency:'EGP',num_items:cartRows.reduce((a,r)=>a+r.q,0),content_ids:cartRows.map(r=>String(r.id)),content_type:'product'});
   $('#items').hidden=true;$('#totalBox').hidden=true;$('#coForm').hidden=false;
   $('#drawer header h3').textContent='📝 إتمام الطلب';
   $('#coForm').scrollTop=0;
@@ -607,10 +674,10 @@ $('#coForm').addEventListener('submit',e=>{
     `المحافظة: ${gov}`,`العنوان: ${addr}`,
     v('#f_note')?`ملاحظات: ${v('#f_note')}`:'',
     '',`تم تحويل العربون عبر فودافون كاش على ${PAY_NUM} وصورة الإيصال مرفقة.`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
-  const inv={rows:cartRows.map(r=>({n:r.n,q:r.q,p:r.p})),total:cartSum,dep:cartDep,name,phone,gov,addr,note:v('#f_note'),
-    date:new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}),id:''};
+  const inv={rows:cartRows.map(r=>({id:r.id,n:r.n,q:r.q,p:r.p})),total:cartSum,dep:cartDep,name,phone,gov,addr,note:v('#f_note'),
+    date:new Date().toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'}),id:''};
   const waUrl=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t);$('#invSend').hidden=true;$('#invHint').hidden=true};
+  const finish=t=>{cart=[];save();drawCart();showCart();open(false);$('#coForm').reset();toast(t);$('#invSend').hidden=true;$('#invHint').hidden=true;px('Purchase',{value:inv.total,currency:'EGP',content_type:'product',content_ids:inv.rows.map(r=>String(r.id)),num_items:inv.rows.reduce((a,r)=>a+r.q,0)})};
   const legacy=()=>{
     // بدون سيرفر: موبايل = مشاركة الصورة والنص معًا، وغير كده فتح واتساب بنص الطلب
     if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -641,6 +708,7 @@ $('#coForm').addEventListener('submit',e=>{
    .then(r=>r.json()).then(res=>{
       if(!res||!res.ok)throw new Error('save');
       saved=true;
+      px('Purchase',{value:snap.total,currency:'EGP',content_type:'product',content_ids:inv.rows.map(r=>String(r.id)),num_items:inv.rows.reduce((a,r)=>a+r.q,0)},{eventID:res.id});
       const t=`طلب رقم ${res.id} من موقع شيتاكي\nالاسم: ${snap.name}\nالإجمالي: ${snap.total} جنيه\nالعربون (فودافون كاش): ${snap.dep} جنيه\nرفعت صورة الإيصال على الموقع.`;
       $('#doneId').textContent=res.id;
       $('#doneWa').href=`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -660,7 +728,7 @@ function showInvoice(o){
   const logo=document.querySelector('.logo img').cloneNode();logo.className='inv-logo';logo.removeAttribute('id');
   const meta=E('div','inv-meta');meta.append(E('h2',null,'فاتورة طلب'),E('div',null,'رقم الطلب: '+o.id),E('div',null,'التاريخ: '+o.date),E('div',null,'رقم البوليصة: '+(o.waybill||'يُحدد عند الشحن')));
   const head=E('div','inv-head');head.append(meta,logo);
-  const cust=E('div','inv-cust');cust.append(E('b',null,'بيانات العميل'),E('div',null,o.name),E('div',null,'التليفون: '+o.phone),E('div',null,o.gov+' - '+o.addr));
+  const cust=E('div','inv-cust');cust.append(E('b',null,'بيانات العميل'),E('div',null,o.name),E('div',null,'التليفون: '+o.phone),E('div',null,(LANG==='en'?trCore(o.gov):o.gov)+' - '+o.addr));
   if(o.note)cust.append(E('div',null,'ملاحظات: '+o.note));
   const tb=E('table','inv-table'),hr=E('tr');
   ['#','المنتج','الكمية','السعر','الإجمالي'].forEach(h=>hr.append(E('th',null,h)));
@@ -722,12 +790,14 @@ async function imgToJpeg(file,max=1400){
 }
 
 $('#items').addEventListener('click',e=>{
+  const fb=e.target.closest('[data-fbt]');if(fb){add(+fb.dataset.fbt);return}
   const t=e.target,id=+(t.dataset.p||t.dataset.m||t.dataset.r);if(!id)return;
   const x=cart.find(i=>i.id===id);
   if(t.dataset.p)x.q++; else if(t.dataset.m){x.q--; if(x.q<1)cart=cart.filter(i=>i.id!==id)} else cart=cart.filter(i=>i.id!==id);
   save();drawCart();
 });
-const open=v=>{$('#drawer').classList.toggle('show',v);$('#ov').classList.toggle('show',v)};
+const open=v=>{$('#drawer').classList.toggle('show',v);$('#ov').classList.toggle('show',v);document.body.classList.toggle('drawer-open',v)};
+$('#sbOpen').onclick=()=>open(true);
 $('#openCart').onclick=()=>{if(!$('#coDone').hidden)showCart();open(true)};$('#doneClose').onclick=()=>{showCart();open(false)};$('#closeCart').onclick=()=>open(false);$('#ov').onclick=()=>open(false);
 drawCart();
 
@@ -752,6 +822,119 @@ st.addEventListener('mousemove',e=>{const r=st.getBoundingClientRect();st.style.
 /* ظهور تدريجي */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ================= يُشترى معًا ================= */
+const COMPLEMENT={
+ 'مكملات غذائية طبيعية':['مشروبات المناعة والتنقية','الأعشاب الطبيعية','زيوت طبيعية'],
+ 'مشروبات المناعة والتنقية':['مكملات غذائية طبيعية','سناكس صحي'],
+ 'سناكس صحي':['مشروبات المناعة والتنقية','تخس وتزيد'],
+ 'تخس وتزيد':['سناكس صحي','مكملات غذائية طبيعية'],
+ 'زيوت طبيعية':['مكملات غذائية طبيعية','الأعشاب الطبيعية'],
+ 'الأعشاب الطبيعية':['سناكس صحي','مكملات غذائية طبيعية']
+};
+function suggestions(rows){
+  const inCart=new Set(rows.map(r=>r.id)),PAIRS=CFG.PAIRS||{},score=new Map();
+  const bump=(id,n)=>{if(!inCart.has(id))score.set(id,(score.get(id)||0)+n)};
+  rows.forEach(r=>{
+    (PAIRS[r.id]||[]).forEach(id=>bump(id,10));
+    P.forEach(p=>{if(p.c===r.c)bump(p.id,1);else if((COMPLEMENT[r.c]||[]).includes(p.c))bump(p.id,2)});
+  });
+  return [...score.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>P.find(p=>p.id===id)).filter(Boolean);
+}
+function renderFbt(rows){
+  const sg=rows.length?suggestions(rows):[];
+  if(!sg.length)return;
+  const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const wrap=E('div','fbt');wrap.append(E('h5',null,'غالبًا بتتشرى معاها'));
+  sg.forEach(p=>{
+    const it=E('div','fbt-item'),im=E('img');im.src=img(p.i);im.alt=p.n;im.loading='lazy';
+    const sp=E('span',null,p.n);sp.append(E('small',null,money(p.p)));
+    const b=E('button',null,'+ إضافة');b.type='button';b.dataset.fbt=p.id;
+    it.append(im,sp,b);wrap.append(it);
+  });
+  $('#items').append(wrap);
+}
+
+/* ================= آراء العملاء (من config.js فقط) ================= */
+(function(){
+  const list=Array.isArray(CFG.TESTIMONIALS)?CFG.TESTIMONIALS.filter(t=>t&&t.name&&t.text):[];
+  if(!list.length)return;
+  const g=$('#revGrid');
+  list.slice(0,9).forEach(t=>{
+    const c=document.createElement('div');c.className='rev tilt';
+    if(t.rating){const st=document.createElement('div');st.className='stars';st.textContent='★'.repeat(Math.max(1,Math.min(5,Math.round(t.rating))));c.append(st)}
+    const p=document.createElement('p');p.textContent=(LANG==='en'&&t.en)?t.en:t.text;
+    const sm=document.createElement('small');sm.textContent=t.name+(t.city?' — '+t.city:'');
+    c.append(p,sm);g.append(c);
+  });
+  $('#reviews').hidden=false;
+})();
+
+/* ================= Facebook Pixel ================= */
+const PXID=String(CFG.FB_PIXEL_ID||'').trim();
+function px(ev,data,opts){try{if(PXID&&window.fbq)window.fbq('track',ev,data||{},opts||{})}catch(_){}}
+if(/^\d{8,20}$/.test(PXID)){
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init',PXID);window.fbq('track','PageView');
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href*="wa.me"]'))px('Contact')});
+
+/* ================= English ================= */
+const EN={"شحن مجاني للفواتير فوق 1500 جنيه • توصيل لجميع محافظات مصر": "Free shipping on orders over EGP 1,500 • Delivery across all of Egypt", "شيتاكي - الرئيسية": "Shiitake – Home", "شيتاكي Shiitake": "Shiitake", "ابحث عن منتج...": "Search for a product...", "ابحث عن منتج": "Search for a product", "الأقسام": "Categories", "المنتجات": "Products", "العروض": "Offers", "تواصل معنا": "Contact us", "📦 تتبع طلبك": "📦 Track order", "تتبع طلبك": "Track your order", "🛒 السلة": "🛒 Cart", "من الطبيعة لبيتك 🌿": "From nature to your home 🌿", "منتجات طبيعية": "Natural products", "em:مختارة بعناية": "carefully selected", "مختارة بعناية": "Carefully selected", "لصحتك وجمالك": "for your health and beauty", "عسل طبيعي، ماء أعشاب مقطر، زيوت وأعشاب ومكملات طبيعية. اطلب الآن واستمتع بشحن مجاني للفواتير فوق 1500 جنيه.": "Natural honey, distilled herbal water, oils, herbs and natural supplements. Order now and enjoy free shipping on orders over EGP 1,500.", "تسوق الآن": "Shop now", "اطلب على واتساب": "Order on WhatsApp", "ماء الأعشاب": "Herbal water", "مكسرات": "Nuts", "تمور": "Dates", "شحن مجاني": "Free shipping", "للفواتير فوق 1500 جنيه": "On orders over EGP 1,500", "توصيل لكل المحافظات": "Delivery to all governorates", "لحد باب البيت": "Right to your door", "خدمة عملاء": "Customer service", "نرد على استفساراتك بسرعة": "We answer your questions quickly", "تسوق حسب القسم": "Shop by category", "منتجاتنا": "Our products", "عرض كل المنتجات في الموقع الرسمي ←": "View all products on the official site →", "عروض وخصومات تصل لـ 29%": "Offers and discounts up to 29%", "اكتشف الشيلاجيت، الماتشا، الجيلاتين وغيرهم بأسعار مخفضة.": "Discover shilajit, matcha, gelatin and more at reduced prices.", "شوف العروض": "See offers", "في شيتاكي نؤمن بأن الصحة تبدأ من الطبيعة. نسعى لتقديم منتجات طبيعية مبتكرة وخدمات متميزة تهدف إلى تحسين جودة حياتك.": "At Shiitake we believe health starts with nature. We offer innovative natural products and outstanding service to improve your quality of life.", "روابط": "Links", "كل المنتجات": "All products", "من نحن": "About us", "تواصل": "Contact", "💬 واتساب": "💬 WhatsApp", "واتساب": "WhatsApp", "© 2026 shiitakee.com — جميع الحقوق محفوظة": "© 2026 shiitakee.com — All rights reserved", "سلة المشتريات": "Shopping cart", "🛒 سلة المشتريات": "🛒 Shopping cart", "📝 إتمام الطلب": "📝 Checkout", "✅ تم الطلب": "✅ Order placed", "الإجمالي": "Total", "عربون 25% (يُدفع مقدمًا)": "Deposit 25% (paid in advance)", "إتمام الطلب": "Checkout", "← رجوع للسلة": "← Back to cart", "بيانات التوصيل": "Delivery details", "الاسم بالكامل": "Full name", "رقم التليفون": "Phone number", "رقم واتساب (لو مختلف)": "WhatsApp number (if different)", "المحافظة": "Governorate", "اختاري المحافظة": "Select governorate", "العنوان بالتفصيل": "Detailed address", "الشارع، رقم العمارة، الدور، علامة مميزة": "Street, building no., floor, landmark", "ملاحظات (اختياري)": "Notes (optional)", "إجمالي الطلب": "Order total", "العربون المطلوب (25%)": "Deposit required (25%)", "المتبقي عند الاستلام": "Remaining on delivery", "نسخ الرقم": "Copy number", "✓ تم النسخ": "✓ Copied", "حوّلي مبلغ العربون عبر فودافون كاش على الرقم التالي:": "Transfer the deposit via Vodafone Cash to this number:", "صورة إيصال تحويل العربون": "Deposit transfer receipt image", "حوّلي العربون ثم ارفقي صورة التحويل هنا، وهتتبعت مع الطلب.": "Transfer the deposit, then attach the transfer screenshot here. It will be sent with your order.", "تأكيد الطلب وإرسال على واتساب": "Confirm order & send on WhatsApp", "تم استلام طلبك": "Your order was received", "سجلنا طلبك وصورة التحويل. هنراجع العربون ونتواصل معاكي لتأكيد الشحن. تقدري كمان تبعتي لنا على واتساب.": "We recorded your order and transfer image. We will verify the deposit and contact you to confirm shipping. You can also message us on WhatsApp.", "عرض الفاتورة": "View invoice", "تابعي على واتساب": "Continue on WhatsApp", "رجوع للمتجر": "Back to store", "اكتبي رقم الطلب (موجود في الفاتورة) ورقم التليفون اللي سجلتيه.": "Enter the order number (found on the invoice) and the phone number you used.", "رقم الطلب": "Order number", "تتبع": "Track", "إغلاق": "Close", "الطلب لسه ما اتبعتش. دوسي «إرسال الطلب على واتساب» لإكماله.": "Your order has not been sent yet. Tap “Send order on WhatsApp” to complete it.", "إرسال الطلب على واتساب": "Send order on WhatsApp", "طباعة / حفظ PDF": "Print / Save PDF", "فاتورة طلب": "Order invoice", "يُحدد عند الشحن": "Assigned at shipping", "بيانات العميل": "Customer details", "المنتج": "Product", "الكمية": "Qty", "السعر": "Price", "العربون 25% (فودافون كاش - بانتظار التأكيد)": "Deposit 25% (Vodafone Cash – pending confirmation)", "الشحن": "Shipping", "مجاني": "Free", "لمتابعة طلبك وبوليصة الشحن استخدمي زر «تتبع طلبك» في الموقع برقم الطلب ورقم التليفون.": "To follow your order and waybill, use the “Track order” button on the site with your order number and phone number.", "جديد": "New", "تم تأكيد العربون": "Deposit confirmed", "تم الشحن": "Shipped", "تم التسليم": "Delivered", "اكتبي رقم الطلب ورقم التليفون بشكل صحيح": "Please enter a valid order number and phone number", "مفيش طلب بالبيانات دي. اتأكدي من رقم الطلب ورقم التليفون.": "No order found with these details. Check the order number and phone number.", "تعذر الاتصال، جربي تاني بعد شوية.": "Connection failed. Please try again shortly.", "رقم بوليصة الشحن:": "Shipping waybill no.:", "لسه ما اتحددش، هيظهر بعد الشحن": "Not assigned yet. It will appear after shipping.", "اكتبي الاسم بالكامل": "Please enter your full name", "رقم التليفون غير صحيح (مثال 01012345678)": "Invalid phone number (e.g. 01012345678)", "اكتبي العنوان بالتفصيل": "Please enter your detailed address", "ارفقي صورة إيصال تحويل العربون": "Please attach the deposit transfer receipt image", "الملف لازم يكون صورة": "The file must be an image", "الصورة كبيرة، اختاري صورة أقل من 12 ميجا": "Image is too large. Choose one under 12 MB", "جاري إرسال الطلب...": "Sending your order...", "تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.": "Could not save the order on the site. We will continue via WhatsApp.", "اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.": "WhatsApp opened with your order text. Attach the transfer image in the same chat before sending.", "تم إلغاء الإرسال. دوسي تأكيد الطلب تاني لما تكوني جاهزة.": "Sending was cancelled. Tap confirm again when you are ready.", "الكل": "All", "أضف للسلة": "Add to cart", "✓ تمت الإضافة": "✓ Added", "السلة فاضية": "Your cart is empty", "مفيش منتجات مطابقة هنا. جرّب بحث تاني أو شوف كل المنتجات في الموقع.": "No matching products. Try another search or see all products on the official site.", "🎉 طلبك مؤهل للشحن المجاني": "🎉 Your order qualifies for free shipping", "منتج في السلة": "items in cart", "عرض السلة وإتمام الطلب": "View cart & checkout", "غالبًا بتتشرى معاها": "Frequently bought together", "+ إضافة": "+ Add", "آراء عملائنا": "What our customers say", "القاهرة": "Cairo", "الجيزة": "Giza", "الإسكندرية": "Alexandria", "القليوبية": "Qalyubia", "الشرقية": "Sharqia", "الدقهلية": "Dakahlia", "الغربية": "Gharbia", "المنوفية": "Monufia", "البحيرة": "Beheira", "كفر الشيخ": "Kafr El Sheikh", "دمياط": "Damietta", "بورسعيد": "Port Said", "الإسماعيلية": "Ismailia", "السويس": "Suez", "الفيوم": "Faiyum", "بني سويف": "Beni Suef", "المنيا": "Minya", "أسيوط": "Assiut", "سوهاج": "Sohag", "قنا": "Qena", "الأقصر": "Luxor", "أسوان": "Aswan", "البحر الأحمر": "Red Sea", "الوادي الجديد": "New Valley", "مطروح": "Matrouh", "شمال سيناء": "North Sinai", "جنوب سيناء": "South Sinai", "ماء الأعشاب المركز": "Concentrated Herbal Water", "بهارات عضوية فري جولتين": "Organic Gluten-Free Spices", "مكملات غذائية طبيعية": "Natural Supplements", "تمور وياميش وعصائر": "Dates, Dried Fruits & Juices", "زيوت طبيعية": "Natural Oils", "الأعشاب الطبيعية": "Natural Herbs", "عسل طبيعي": "Natural Honey", "عسل طبيعى": "Natural Honey", "المكسرات": "Nuts", "مشروبات المناعة والتنقية": "Immunity & Detox Drinks", "مستحضرات تجميل طبيعية": "Natural Cosmetics", "سناكس صحي": "Healthy Snacks", "مستخلصات الأعشاب": "Herbal Extracts", "تخس وتزيد": "Weight Loss & Gain", "زيت القهوة - تقطير خام غذائي - 15مل": "Coffee Oil – Raw Food-Grade Distillate – 15 ml", "طحلب اسبيرولينا بودر 30جم": "Spirulina Powder – 30 g", "الأشواجندا - 30 تابلت": "Ashwagandha – 30 Tablets", "الشيلاجيت - سائل - 30مل": "Shilajit – Liquid – 30 ml", "القسط الهندي - 30 تابلت": "Indian Costus (Qust) – 30 Tablets", "القسط الهندي - بودر - 30جم": "Indian Costus (Qust) Powder – 30 g", "مشروب السوبر للقولون والمعدة": "Super Drink for Colon & Stomach", "شاي السوبر لجرثومة المعدة والاميبا": "Super Tea for Stomach Bacteria & Amoeba", "ماتشا ياباني لاتيه - 20 ظرف": "Japanese Matcha Latte – 20 Sachets", "ماتشا ياباني سادة بوكس - 20 ظرف": "Japanese Matcha Plain Box – 20 Sachets", "جيلاتين بقري - 150جم": "Beef Gelatin – 150 g", "سحلب بالبنجر - 200جم": "Sahlab with Beetroot – 200 g", "سحلب بالاسبرولينا - 200جم": "Sahlab with Spirulina – 200 g", "تلبينة بالشعير - 200جم": "Barley Talbina – 200 g", "كورن فليكس لنمو الأطفال - 300جم": "Corn Flakes for Kids' Growth – 300 g", "ماكس مان - للكتلة العضلية للرجال - 300جم": "Max Man – Muscle Mass for Men – 300 g", "الخرشوف - 30 تابلت": "Artichoke – 30 Tablets", "كولاجين بقري - 30 تابلت": "Beef Collagen – 30 Tablets", "لب دوار الشمس - 125جم": "Sunflower Seed Kernels – 125 g", "بروكلي - 125جم": "Broccoli – 125 g"};
+const RULES=[
+ [/^(\d+) منتج$/,n=>n+' items'],
+ [/^خصم (\d+)%$/,n=>n+'% off'],
+ [/^رقم الطلب: (.*)$/,x=>'Order no.: '+x],
+ [/^التاريخ: (.*)$/,x=>'Date: '+x],
+ [/^رقم البوليصة: (.*)$/,x=>'Waybill no.: '+trCore(x)],
+ [/^التليفون: (.*)$/,x=>'Phone: '+x],
+ [/^ملاحظات: (.*)$/,x=>'Notes: '+x],
+ [/^طلب ((?:SH|WEB)-.*)$/,x=>'Order '+x],
+ [/^أضيفي (.+) للحصول على شحن مجاني$/,x=>'Add '+x+' more for free shipping'],
+ [/^تم تجهيز الطلب\. تأكدي إنك بعتيه لمحادثة شيتاكي على (.*)$/,x=>'Order prepared. Make sure you send it to the Shiitake chat on '+x],
+ [/^تم إلغاء هذا الطلب\. للاستفسار كلمينا على (.*)$/,x=>'This order was cancelled. For questions contact us on '+x],
+ [/^شكرًا لاختيارك شيتاكي\. هتتأكد بيانات التحويل ونتواصل معاكي لتأكيد الشحن\. للاستفسار: (.*)$/,x=>'Thank you for choosing Shiitake. We will verify your transfer and contact you to confirm shipping. Questions: '+x]
+];
+function trCore(c,tag){
+  if(c.indexOf('\n')>=0)return c.split('\n').map(l=>l.trim()?trCore(l.trim()):l).join('\n');
+  if(tag==='EM'&&EN['em:'+c]!==undefined)return EN['em:'+c];
+  if(Object.prototype.hasOwnProperty.call(EN,c))return EN[c];
+  for(const [re,fn] of RULES){const m=c.match(re);if(m)return fn(...m.slice(1))}
+  return c;
+}
+function trRaw(raw,tag){
+  const m=raw.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return raw;
+  const t=trCore(m[2],tag);return t===m[2]?raw:m[1]+t+m[3];
+}
+const ATTRS=['placeholder','aria-label','alt','title'];
+function trTree(root){
+  if(root.nodeType===3){const pt=root.parentNode&&root.parentNode.nodeName;if(pt==='SCRIPT'||pt==='STYLE')return;const v=trRaw(root.nodeValue,pt);if(v!==root.nodeValue)root.nodeValue=v;return}
+  if(root.nodeType!==1)return;
+  const els=[root,...root.querySelectorAll('*')];
+  els.forEach(el=>{ATTRS.forEach(a=>{if(el.hasAttribute&&el.hasAttribute(a)){const v=el.getAttribute(a),t=trRaw(v);if(t!==v)el.setAttribute(a,t)}})});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];
+  while((n=w.nextNode()))list.push(n);
+  list.forEach(t=>{const pt=t.parentNode&&t.parentNode.nodeName;if(pt==='SCRIPT'||pt==='STYLE')return;const v=trRaw(t.nodeValue,pt);if(v!==t.nodeValue)t.nodeValue=v});
+}
+(function(){
+  const lb=$('#langBtn');
+  lb.textContent=LANG==='en'?'عربي':'EN';
+  lb.onclick=()=>{const nx=LANG==='en'?'ar':'en';try{localStorage.setItem('shk_lang',nx)}catch(_){};location.href=location.pathname+'?lang='+nx};
+  if(LANG!=='en')return;
+  document.documentElement.lang='en';document.documentElement.dir='ltr';
+  document.title='Shiitake | Natural products, honey, oils and herbs';
+  const md=document.querySelector('meta[name=description]');if(md)md.content='Shiitake: natural honey, herbal water, oils, herbs and supplements. Free shipping over EGP 1,500 and delivery across Egypt.';
+  trTree(document.body);
+  const mo=new MutationObserver(recs=>{
+    mo.disconnect();
+    recs.forEach(r=>{
+      if(r.type==='characterData')trTree(r.target);
+      else r.addedNodes.forEach(n=>trTree(n));
+    });
+    mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 </body>
 </html>
