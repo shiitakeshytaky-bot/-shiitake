@@ -476,6 +476,22 @@ body.intro-on{overflow:hidden}
 .social a:hover{transform:translateY(-3px);color:#fff;background:#6f8a3b}
 .social svg{width:22px;height:22px;fill:currentColor}
 .branch .social a{background:#6f8a3b;color:#fff}.branch .social a:hover{background:#3b4a1f}
+.ship-note{color:var(--muted);margin-bottom:14px}
+.ship-search input{width:100%;max-width:460px;padding:12px 20px;border-radius:30px;border:1px solid #cfd9a8;background:#fff;color:var(--text);font:inherit;outline:none;margin-bottom:18px}
+.ship-search input:focus{border-color:#6f8a3b}
+.ship-hit{background:linear-gradient(120deg,#7f9a4f,#566a35);color:#fff;border-radius:18px;padding:14px 18px;margin-bottom:16px;font-weight:700;line-height:1.9}
+.ship-hit small{display:block;font-weight:400;opacity:.9}
+.ship-hit.none{background:#f4f7ea;color:var(--text);border:1px dashed #b9c58a}
+.ship-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ship-card{background:#fff;border:1px solid #e3e8d0;border-radius:18px;padding:16px;box-shadow:0 8px 22px rgba(80,95,40,.12)}
+.ship-p{font-size:1.5rem;font-weight:900;color:var(--gold2)}
+.ship-t{color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.ship-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ship-chips span{background:#f1f5e0;color:#3b4a1f;border-radius:20px;padding:3px 11px;font-size:.84rem;font-weight:600}
+.ship-chips span.hit{background:#6f8a3b;color:#fff}
+.sug-ship{display:block;width:100%;padding:11px 14px;background:#eef4d4;color:#2f3d16;font-weight:800;text-align:start;border-bottom:1px solid rgba(63,81,32,.12)}
+.ast-ship{background:#eef4d4;border-radius:16px;padding:12px 14px;margin-bottom:10px;font-weight:700;line-height:1.9}
+.moreBtn{margin:56px auto 0!important}
 </style>
 </head>
 <body>
@@ -492,7 +508,7 @@ body.intro-on{overflow:hidden}
     <button class="cart-btn" id="openCart">🛒 السلة <b id="cnt">0</b></button>
   </div>
   <nav class="subnav" aria-label="القائمة"><div class="wrap">
-    <a href="#top">الرئيسية</a><a href="#cats">الأقسام</a><a href="#shop">المنتجات</a><a href="#offers">العروض</a><a href="#packs">الباقات</a><a href="#branches">الفروع</a><a href="#contact">تواصل معنا</a>
+    <a href="#top">الرئيسية</a><a href="#cats">الأقسام</a><a href="#shop">المنتجات</a><a href="#offers">العروض</a><a href="#packs">الباقات</a><a href="#shipping">التوصيل</a><a href="#branches">الفروع</a><a href="#contact">تواصل معنا</a>
   </div></nav>
 </header>
 
@@ -553,6 +569,12 @@ body.intro-on{overflow:hidden}
   <div class="sec-head rv"><h2>الباقات</h2></div>
   <div class="packs" id="packGrid"></div>
 </div></section>
+<section id="shipping"><div class="wrap">
+  <div class="sec-head rv"><h2>أسعار التوصيل</h2></div>
+  <p class="ship-note">الشحن مجاني للفواتير فوق 1500 جنيه. اكتبي محافظتك أو منطقتك وهتعرفي السعر ومدة التوصيل.</p>
+  <div class="ship-search"><input id="shipQ" type="search" placeholder="اكتبي محافظتك أو منطقتك..." aria-label="اكتبي محافظتك أو منطقتك" autocomplete="off"></div>
+  <div id="shipOut"></div>
+</div></section>
 <section id="branches"><div class="wrap">
   <div class="sec-head rv"><h2>الفروع</h2></div>
   <div class="branches" id="brGrid"></div>
@@ -585,7 +607,7 @@ body.intro-on{overflow:hidden}
         <div class="social social-slot" style="margin-top:10px"></div>
       </div>
     </div>
-    <div class="copy">© 2026 shiitakee.com — جميع الحقوق محفوظة · v6</div>
+    <div class="copy">© 2026 shiitakee.com — جميع الحقوق محفوظة · v7</div>
   </div>
 </footer>
 
@@ -1032,10 +1054,12 @@ function showSug(){
   if(!q){hideSug();return}
   const r=searchList(q),top=pick(r.list,6);
   let h='';
+  const sf=shipFind(q);
+  if(sf.length||shipIntent(q)){h+=sf.length?sf.slice(0,2).map(x=>`<button class="sug-ship" data-ship="${esc(q)}">🚚 ${esc(shipLine(x))}</button>`).join(''):`<button class="sug-ship" data-ship="">🚚 ${LANG==='en'?'Delivery prices':'أسعار التوصيل'}</button>`}
   if(top.length){
-    h=top.map(p=>`<button class="sug-i" data-sid="${p.id}"><img src="${img(p.i)}" alt=""><span>${esc(pn(p))}<small>${cn(p.c)}</small></span><b>${money(p.p)}</b></button>`).join('')+
+    h+=top.map(p=>`<button class="sug-i" data-sid="${p.id}"><img src="${img(p.i)}" alt=""><span>${esc(pn(p))}<small>${cn(p.c)}</small></span><b>${money(p.p)}</b></button>`).join('')+
       `<button class="sug-all" data-all="1">عرض كل النتائج (${r.list.length})</button>`;
-  } else {
+  } else if(!h){
     h=`<div class="sug-none">مفيش نتيجة لـ «${esc(q)}»</div><button class="sug-all" data-ast="1">✨ ساعدني أختار</button>`;
   }
   sug.innerHTML=h;sug.hidden=false;
@@ -1049,6 +1073,7 @@ $('#q').addEventListener('input',e=>{
 $('#q').addEventListener('focus',()=>{if($('#q').value.trim())showSug()});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hideSug();$('#q').blur();goShop()}if(e.key==='Escape')hideSug()});
 sug.addEventListener('click',e=>{
+  const sh=e.target.closest('[data-ship]');if(sh){hideSug();const v=sh.dataset.ship;$('#shipQ').value=shipFind(v).length?v:'';renderShip($('#shipQ').value);$('#q').blur();$('#shipping').scrollIntoView({behavior:'smooth'});return}
   if(e.target.closest('[data-ast]')){hideSug();openAst();return}
   if(e.target.closest('[data-all]')){hideSug();$('#q').blur();goShop();return}
   const b=e.target.closest('[data-sid]');if(!b)return;
@@ -1064,10 +1089,15 @@ function openAst(){astHome();astOpen(true)}
 function astHome(){
   astBudget=0;
   $('#astBody').innerHTML=`<p class="ast-q">أهلًا بيكي 👋 إيه اللي يهمك؟ دوسي على اهتمامك وأنا أرشحلك أنسب المنتجات.</p>
-   <div class="ast-chips">${INT.map(it=>`<button class="chip" data-ai="${it.id}">${it.ic} ${LANG==='en'?it.en:it.ar}</button>`).join('')}</div>
+   <div class="ast-chips">${INT.map(it=>`<button class="chip" data-ai="${it.id}">${it.ic} ${LANG==='en'?it.en:it.ar}</button>`).join('')}<button class="chip" data-aship0="1">🚚 أسعار التوصيل</button></div>
    <form class="ast-form" id="astForm"><input id="astIn" type="search" placeholder="أو اكتبي اللي بتدوري عليه..." aria-label="اكتبي اللي بتدوري عليه"><button class="btn btn-gold" type="submit">بحث</button></form>
    <p class="ast-note">ترشيحات عامة حسب نوع المنتج، وليست نصيحة طبية.</p>`;
   if(LANG==='en')trTree($('#astBody'));
+}
+function astShip(v){
+  const f=shipFind(v);
+  const rows=f.length?f.slice(0,5).map(x=>`<div>🚚 ${esc(shipLine(x))}</div>`).join(''):`<div>${LANG==='en'?'Delivery from EGP 50 (El Obour) to EGP 145 (South Sinai, Red Sea). Type your governorate to see your price.':'التوصيل من 50 جنيه (العبور) لحد 145 جنيه (جنوب سيناء والبحر الأحمر). اكتبي محافظتك وأقولك السعر.'}</div>`;
+  $('#astBody').innerHTML=`<button class="ast-back" data-back="1">← ${LANG==='en'?'Back':'رجوع'}</button><p class="ast-q">${LANG==='en'?'Delivery':'التوصيل'}</p><div class="ast-ship">${rows}<small style="display:block;font-weight:400">${LANG==='en'?'Free shipping on orders over EGP 1,500':'الشحن مجاني للفواتير فوق 1500 جنيه'}</small></div><button class="btn btn-green ast-all" data-aship="${esc(f.length?v:'')}">${LANG==='en'?'See all delivery prices':'عرض كل أسعار التوصيل'}</button>`;
 }
 function astResults(){
   let list,title;
@@ -1085,17 +1115,19 @@ function astResults(){
   if(LANG==='en')trTree($('#astBody'));
 }
 $('#astBody').addEventListener('click',e=>{
+  if(e.target.closest('[data-aship0]')){astShip('توصيل');return}
   const i=e.target.closest('[data-ai]');if(i){astKind='i';astArg=i.dataset.ai;astBudget=0;astResults();return}
   if(e.target.closest('[data-back]')){astHome();return}
   const b=e.target.closest('[data-b]');if(b){astBudget=+b.dataset.b;astResults();return}
   const a=e.target.closest('[data-aadd]');if(a){add(+a.dataset.aadd);a.textContent='✓ تمت الإضافة';a.classList.add('ok');setTimeout(()=>{a.textContent='أضف للسلة';a.classList.remove('ok')},1100);return}
+  const as=e.target.closest('[data-aship]');if(as){astOpen(false);$('#shipQ').value=as.dataset.aship;renderShip($('#shipQ').value);$('#shipping').scrollIntoView({behavior:'smooth'});return}
   if(e.target.closest('[data-aall]')){
     astOpen(false);resetView();
     if(astKind==='i')intF=astArg;else{term=astArg;$('#q').value=astArg}
     renderFilters();renderGrid();goShop();
   }
 });
-$('#astBody').addEventListener('submit',e=>{e.preventDefault();const v=$('#astIn').value.trim();if(!v)return;astKind='q';astArg=v;astBudget=0;astResults()});
+$('#astBody').addEventListener('submit',e=>{e.preventDefault();const v=$('#astIn').value.trim();if(!v)return;if(shipIntent(v)||shipFind(v).length){astShip(v);return}astKind='q';astArg=v;astBudget=0;astResults()});
 $('#astFab').onclick=openAst;$('#astClose').onclick=()=>astOpen(false);$('#astOv').onclick=()=>astOpen(false);
 document.addEventListener('click',e=>{if(e.target.closest('#heroAst'))openAst()});
 
@@ -1188,6 +1220,47 @@ $('#packGrid').addEventListener('click',e=>{
     <div class="br-act"><a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/${WA}">💬 واتساب ${'01026269640'}</a><a class="btn btn-gold" href="tel:01026269640">📞 اتصال</a></div><div class="social social-slot"></div></article>`;
 })();
 
+
+
+/* ===== أسعار التوصيل ===== */
+const SHIP=[
+ {p:50,t:'48',pl:['العبور']},
+ {p:85,t:'48',pl:['القاهرة','الجيزة']},
+ {p:90,t:'48',pl:['الشيخ زايد','6 أكتوبر','حلوان','15 مايو']},
+ {p:90,t:'72',pl:['العاشر من رمضان']},
+ {p:95,t:'72',pl:['أوسيم','بدر','بدرشين','القلج','البرجيل','الحوامدية','أبو النمرس','كرداسة','المنصورية','العياط','بشتيل','الصف','الخانكة','أطفيح','سقارة']},
+ {p:100,t:'72',pl:['الإسكندرية']},
+ {p:105,t:'72',pl:['الدقهلية','الشرقية','المنصورة','الغربية','القليوبية','المنوفية','دمياط','الإسماعيلية','كفر الشيخ']},
+ {p:105,t:'4d',pl:['البحيرة','السويس']},
+ {p:105,t:'',pl:['بورسعيد']},
+ {p:115,t:'4d',pl:['الفيوم','الساحل الشمالي','مرسى مطروح','بني سويف','المنيا','أسيوط','سوهاج']},
+ {p:120,t:'4d',pl:['قنا','الأقصر','أسوان']},
+ {p:145,t:'',pl:['جنوب سيناء','مرسى علم','البحر الأحمر - الغردقة']}
+];
+const PLACE_EN={'العبور':'El Obour','القاهرة':'Cairo','الجيزة':'Giza','الشيخ زايد':'Sheikh Zayed','6 أكتوبر':'6th of October','حلوان':'Helwan','15 مايو':'15th of May','العاشر من رمضان':'10th of Ramadan','أوسيم':'Awsim','بدر':'Badr','بدرشين':'Badrashin','القلج':'El Qalag','البرجيل':'El Bergeel','الحوامدية':'El Hawamdeya','أبو النمرس':'Abu El Nomros','كرداسة':'Kerdasa','المنصورية':'El Mansoureya','العياط':'El Ayat','بشتيل':'Beshtil','الصف':'El Saff','الخانكة':'El Khanka','أطفيح':'Atfih','سقارة':'Saqqara','الإسكندرية':'Alexandria','الدقهلية':'Dakahlia','الشرقية':'Sharqia','المنصورة':'Mansoura','الغربية':'Gharbia','القليوبية':'Qalyubia','المنوفية':'Monufia','دمياط':'Damietta','الإسماعيلية':'Ismailia','كفر الشيخ':'Kafr El Sheikh','البحيرة':'Beheira','السويس':'Suez','بورسعيد':'Port Said','الفيوم':'Faiyum','الساحل الشمالي':'North Coast','مرسى مطروح':'Marsa Matrouh','بني سويف':'Beni Suef','المنيا':'Minya','أسيوط':'Assiut','سوهاج':'Sohag','قنا':'Qena','الأقصر':'Luxor','أسوان':'Aswan','جنوب سيناء':'South Sinai','مرسى علم':'Marsa Alam','البحر الأحمر - الغردقة':'Red Sea – Hurghada'};
+const plName=n=>LANG==='en'?(PLACE_EN[n]||n):n;
+const shipTime=t=>!t?'':(LANG==='en'?'Within '+(t==='4d'?'4 days':t+' hours'):'توصيل خلال '+(t==='4d'?'4 أيام':t+' ساعة'));
+const PLACES=SHIP.flatMap(g=>g.pl.map(n=>({n,g,k:noAl(norm(n)),ke:norm(PLACE_EN[n]||'')})));
+const SHIP_KW=['توصيل','شحن','delivery','shipping','ship'];
+function shipFind(q){
+  const t=noAl(norm(q));if(t.length<3)return [];
+  return PLACES.filter(x=>x.k===t||x.k.startsWith(t)||(t.length>=4&&x.k.includes(t))||(x.ke&&x.ke.startsWith(t)));
+}
+const shipIntent=q=>{const t=norm(q);return SHIP_KW.some(k=>t.includes(k))};
+function shipLine(x){return plName(x.n)+': '+money(x.g.p)+(x.g.t?' · '+shipTime(x.g.t):'')}
+function renderShip(q){
+  const f=q?shipFind(q):[];
+  const sel=new Set(f.map(x=>x.n));
+  let h='';
+  if(q&&f.length){h+=`<div class="ship-hit">${f.slice(0,4).map(x=>`<div>🚚 <b>${esc(plName(x.n))}</b> — ${money(x.g.p)}${x.g.t?' · '+shipTime(x.g.t):''}</div>`).join('')}<small>${LANG==='en'?'Free shipping on orders over EGP 1,500':'الشحن مجاني للفواتير فوق 1500 جنيه'}</small></div>`}
+  else if(q){h+=`<div class="ship-hit none">${LANG==='en'?'We could not find that area. Check the list below or message us on WhatsApp.':'مش لاقيين المنطقة دي. شوفي القائمة تحت أو كلمينا على واتساب.'}</div>`}
+  const groups=SHIP.filter(g=>!q||!f.length||g.pl.some(n=>sel.has(n)));
+  h+='<div class="ship-grid">'+groups.map(g=>`<article class="ship-card"><div class="ship-p">${money(g.p)}</div>${g.t?`<div class="ship-t">${shipTime(g.t)}</div>`:''}<div class="ship-chips">${g.pl.map(n=>`<span class="${sel.has(n)?'hit':''}">${esc(plName(n))}</span>`).join('')}</div></article>`).join('')+'</div>';
+  $('#shipOut').innerHTML=h;
+  if(LANG==='en'){try{trTree($('#shipOut'))}catch(_){}}
+}
+renderShip('');
+$('#shipQ').addEventListener('input',e=>renderShip(e.target.value.trim()));
 
 /* ===== روابط التواصل ===== */
 (function(){
@@ -1510,7 +1583,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[h
 
 /* ================= English ================= */
 const EN={"شحن مجاني للفواتير فوق 1500 جنيه • توصيل لجميع محافظات مصر": "Free shipping on orders over EGP 1,500 • Delivery across all of Egypt", "شيتاكي - الرئيسية": "Shiitake – Home", "شيتاكي Shiitake": "Shiitake", "ابحث عن منتج...": "Search for a product...", "ابحث عن منتج": "Search for a product", "الأقسام": "Categories", "المنتجات": "Products", "العروض": "Offers", "تواصل معنا": "Contact us", "📦 تتبع طلبك": "📦 Track order", "تتبع طلبك": "Track your order", "🛒 السلة": "🛒 Cart", "من الطبيعة لبيتك 🌿": "From nature to your home 🌿", "منتجات طبيعية": "Natural products", "em:مختارة بعناية": "carefully selected", "مختارة بعناية": "Carefully selected", "لصحتك وجمالك": "for your health and beauty", "عسل طبيعي، ماء أعشاب مقطر، زيوت وأعشاب ومكملات طبيعية. اطلب الآن واستمتع بشحن مجاني للفواتير فوق 1500 جنيه.": "Natural honey, distilled herbal water, oils, herbs and natural supplements. Order now and enjoy free shipping on orders over EGP 1,500.", "تسوق الآن": "Shop now", "اطلب على واتساب": "Order on WhatsApp", "ماء الأعشاب": "Herbal water", "مكسرات": "Nuts", "تمور": "Dates", "شحن مجاني": "Free shipping", "للفواتير فوق 1500 جنيه": "On orders over EGP 1,500", "توصيل لكل المحافظات": "Delivery to all governorates", "لحد باب البيت": "Right to your door", "خدمة عملاء": "Customer service", "نرد على استفساراتك بسرعة": "We answer your questions quickly", "تسوق حسب القسم": "Shop by category", "منتجاتنا": "Our products", "عرض كل المنتجات في الموقع الرسمي ←": "View all products on the official site →", "عروض وخصومات تصل لـ 29%": "Offers and discounts up to 29%", "اكتشف الشيلاجيت، الماتشا، الجيلاتين وغيرهم بأسعار مخفضة.": "Discover shilajit, matcha, gelatin and more at reduced prices.", "شوف العروض": "See offers", "في شيتاكي نؤمن بأن الصحة تبدأ من الطبيعة. نسعى لتقديم منتجات طبيعية مبتكرة وخدمات متميزة تهدف إلى تحسين جودة حياتك.": "At Shiitake we believe health starts with nature. We offer innovative natural products and outstanding service to improve your quality of life.", "روابط": "Links", "كل المنتجات": "All products", "من نحن": "About us", "تواصل": "Contact", "💬 واتساب": "💬 WhatsApp", "واتساب": "WhatsApp", "© 2026 shiitakee.com — جميع الحقوق محفوظة": "© 2026 shiitakee.com — All rights reserved", "سلة المشتريات": "Shopping cart", "🛒 سلة المشتريات": "🛒 Shopping cart", "📝 إتمام الطلب": "📝 Checkout", "✅ تم الطلب": "✅ Order placed", "الإجمالي": "Total", "عربون 25% (يُدفع مقدمًا)": "Deposit 25% (paid in advance)", "إتمام الطلب": "Checkout", "← رجوع للسلة": "← Back to cart", "بيانات التوصيل": "Delivery details", "الاسم بالكامل": "Full name", "رقم التليفون": "Phone number", "رقم واتساب (لو مختلف)": "WhatsApp number (if different)", "المحافظة": "Governorate", "اختاري المحافظة": "Select governorate", "العنوان بالتفصيل": "Detailed address", "الشارع، رقم العمارة، الدور، علامة مميزة": "Street, building no., floor, landmark", "ملاحظات (اختياري)": "Notes (optional)", "إجمالي الطلب": "Order total", "العربون المطلوب (25%)": "Deposit required (25%)", "المتبقي عند الاستلام": "Remaining on delivery", "نسخ الرقم": "Copy number", "✓ تم النسخ": "✓ Copied", "حوّلي مبلغ العربون عبر فودافون كاش على الرقم التالي:": "Transfer the deposit via Vodafone Cash to this number:", "صورة إيصال تحويل العربون": "Deposit transfer receipt image", "حوّلي العربون ثم ارفقي صورة التحويل هنا، وهتتبعت مع الطلب.": "Transfer the deposit, then attach the transfer screenshot here. It will be sent with your order.", "تأكيد الطلب وإرسال على واتساب": "Confirm order & send on WhatsApp", "تم استلام طلبك": "Your order was received", "سجلنا طلبك وصورة التحويل. هنراجع العربون ونتواصل معاكي لتأكيد الشحن. تقدري كمان تبعتي لنا على واتساب.": "We recorded your order and transfer image. We will verify the deposit and contact you to confirm shipping. You can also message us on WhatsApp.", "عرض الفاتورة": "View invoice", "تابعي على واتساب": "Continue on WhatsApp", "رجوع للمتجر": "Back to store", "اكتبي رقم الطلب (موجود في الفاتورة) ورقم التليفون اللي سجلتيه.": "Enter the order number (found on the invoice) and the phone number you used.", "رقم الطلب": "Order number", "تتبع": "Track", "إغلاق": "Close", "الطلب لسه ما اتبعتش. دوسي «إرسال الطلب على واتساب» لإكماله.": "Your order has not been sent yet. Tap “Send order on WhatsApp” to complete it.", "إرسال الطلب على واتساب": "Send order on WhatsApp", "طباعة / حفظ PDF": "Print / Save PDF", "فاتورة طلب": "Order invoice", "يُحدد عند الشحن": "Assigned at shipping", "بيانات العميل": "Customer details", "المنتج": "Product", "الكمية": "Qty", "السعر": "Price", "العربون 25% (فودافون كاش - بانتظار التأكيد)": "Deposit 25% (Vodafone Cash – pending confirmation)", "الشحن": "Shipping", "مجاني": "Free", "لمتابعة طلبك وبوليصة الشحن استخدمي زر «تتبع طلبك» في الموقع برقم الطلب ورقم التليفون.": "To follow your order and waybill, use the “Track order” button on the site with your order number and phone number.", "جديد": "New", "تم تأكيد العربون": "Deposit confirmed", "تم الشحن": "Shipped", "تم التسليم": "Delivered", "اكتبي رقم الطلب ورقم التليفون بشكل صحيح": "Please enter a valid order number and phone number", "مفيش طلب بالبيانات دي. اتأكدي من رقم الطلب ورقم التليفون.": "No order found with these details. Check the order number and phone number.", "تعذر الاتصال، جربي تاني بعد شوية.": "Connection failed. Please try again shortly.", "رقم بوليصة الشحن:": "Shipping waybill no.:", "لسه ما اتحددش، هيظهر بعد الشحن": "Not assigned yet. It will appear after shipping.", "اكتبي الاسم بالكامل": "Please enter your full name", "رقم التليفون غير صحيح (مثال 01012345678)": "Invalid phone number (e.g. 01012345678)", "اكتبي العنوان بالتفصيل": "Please enter your detailed address", "ارفقي صورة إيصال تحويل العربون": "Please attach the deposit transfer receipt image", "الملف لازم يكون صورة": "The file must be an image", "الصورة كبيرة، اختاري صورة أقل من 12 ميجا": "Image is too large. Choose one under 12 MB", "جاري إرسال الطلب...": "Sending your order...", "تعذر تسجيل الطلب على الموقع، هنكمل عن طريق واتساب.": "Could not save the order on the site. We will continue via WhatsApp.", "اتفتح واتساب بنص الطلب. ارفقي صورة التحويل في نفس المحادثة قبل الإرسال.": "WhatsApp opened with your order text. Attach the transfer image in the same chat before sending.", "تم إلغاء الإرسال. دوسي تأكيد الطلب تاني لما تكوني جاهزة.": "Sending was cancelled. Tap confirm again when you are ready.", "الكل": "All", "أضف للسلة": "Add to cart", "✓ تمت الإضافة": "✓ Added", "السلة فاضية": "Your cart is empty", "مفيش منتجات مطابقة هنا. جرّب بحث تاني أو شوف كل المنتجات في الموقع.": "No matching products. Try another search or see all products on the official site.", "🎉 طلبك مؤهل للشحن المجاني": "🎉 Your order qualifies for free shipping", "منتج في السلة": "items in cart", "عرض السلة وإتمام الطلب": "View cart & checkout", "غالبًا بتتشرى معاها": "Frequently bought together", "+ إضافة": "+ Add", "آراء عملائنا": "What our customers say", "القاهرة": "Cairo", "الجيزة": "Giza", "الإسكندرية": "Alexandria", "القليوبية": "Qalyubia", "الشرقية": "Sharqia", "الدقهلية": "Dakahlia", "الغربية": "Gharbia", "المنوفية": "Monufia", "البحيرة": "Beheira", "كفر الشيخ": "Kafr El Sheikh", "دمياط": "Damietta", "بورسعيد": "Port Said", "الإسماعيلية": "Ismailia", "السويس": "Suez", "الفيوم": "Faiyum", "بني سويف": "Beni Suef", "المنيا": "Minya", "أسيوط": "Assiut", "سوهاج": "Sohag", "قنا": "Qena", "الأقصر": "Luxor", "أسوان": "Aswan", "البحر الأحمر": "Red Sea", "الوادي الجديد": "New Valley", "مطروح": "Matrouh", "شمال سيناء": "North Sinai", "جنوب سيناء": "South Sinai", "ماء الأعشاب المركز": "Concentrated Herbal Water", "بهارات عضوية فري جولتين": "Organic Gluten-Free Spices", "مكملات غذائية طبيعية": "Natural Supplements", "تمور وياميش وعصائر": "Dates, Dried Fruits & Juices", "زيوت طبيعية": "Natural Oils", "الأعشاب الطبيعية": "Natural Herbs", "عسل طبيعي": "Natural Honey", "عسل طبيعى": "Natural Honey", "المكسرات": "Nuts", "مشروبات المناعة والتنقية": "Immunity & Detox Drinks", "مستحضرات تجميل طبيعية": "Natural Cosmetics", "سناكس صحي": "Healthy Snacks", "مستخلصات الأعشاب": "Herbal Extracts", "تخس وتزيد": "Weight Loss & Gain", "زيت القهوة - تقطير خام غذائي - 15مل": "Coffee Oil – Raw Food-Grade Distillate – 15 ml", "طحلب اسبيرولينا بودر 30جم": "Spirulina Powder – 30 g", "الأشواجندا - 30 تابلت": "Ashwagandha – 30 Tablets", "الشيلاجيت - سائل - 30مل": "Shilajit – Liquid – 30 ml", "القسط الهندي - 30 تابلت": "Indian Costus (Qust) – 30 Tablets", "القسط الهندي - بودر - 30جم": "Indian Costus (Qust) Powder – 30 g", "مشروب السوبر للقولون والمعدة": "Super Drink for Colon & Stomach", "شاي السوبر لجرثومة المعدة والاميبا": "Super Tea for Stomach Bacteria & Amoeba", "ماتشا ياباني لاتيه - 20 ظرف": "Japanese Matcha Latte – 20 Sachets", "ماتشا ياباني سادة بوكس - 20 ظرف": "Japanese Matcha Plain Box – 20 Sachets", "جيلاتين بقري - 150جم": "Beef Gelatin – 150 g", "سحلب بالبنجر - 200جم": "Sahlab with Beetroot – 200 g", "سحلب بالاسبرولينا - 200جم": "Sahlab with Spirulina – 200 g", "تلبينة بالشعير - 200جم": "Barley Talbina – 200 g", "كورن فليكس لنمو الأطفال - 300جم": "Corn Flakes for Kids' Growth – 300 g", "ماكس مان - للكتلة العضلية للرجال - 300جم": "Max Man – Muscle Mass for Men – 300 g", "الخرشوف - 30 تابلت": "Artichoke – 30 Tablets", "كولاجين بقري - 30 تابلت": "Beef Collagen – 30 Tablets", "لب دوار الشمس - 125جم": "Sunflower Seed Kernels – 125 g", "بروكلي - 125جم": "Broccoli – 125 g"};
-Object.assign(EN,{"أهلًا بيكم في شيتاكي":"Welcome to Shiitake","تغذية وخدمات صحية من الطبيعة لبيتك":"Nutrition and health services, from nature to your home","ادخلي الموقع 🌿":"Enter the site 🌿","فريق شيتاكي أمام الفرع":"The Shiitake team in front of the branch","مرحبًا بك في شيتاكي":"Welcome to Shiitake","الرئيسية": "Home", "الفروع": "Branches", "الباقات": "Bundles", "الأقسام": "Categories", "القائمة": "Menu", "🚚 شحن مجاني للفواتير فوق 1500 جنيه": "🚚 Free shipping on orders over EGP 1,500", "🌿 توصيل لجميع محافظات مصر": "🌿 Delivery to all governorates in Egypt", "💳 عربون 25% فقط لتأكيد طلبك": "💳 Only 25% deposit to confirm your order", "💬 واتساب 01026269640": "💬 WhatsApp 01026269640", "🍯 عسل وزيوت وأعشاب ومكملات طبيعية": "🍯 Natural honey, oils, herbs and supplements", "✨ ساعدني أختار": "✨ Help me choose", "✨ مساعد الاختيار": "✨ Shopping assistant", "مساعد الاختيار": "Shopping assistant", "اختاري اهتمامك وأنا أرشحلك:": "Pick your interest and I will recommend:", "أهلًا بيكي 👋 إيه اللي يهمك؟ دوسي على اهتمامك وأنا أرشحلك أنسب المنتجات.": "Hello 👋 What are you interested in? Tap an interest and I will recommend the best products.", "أو اكتبي اللي بتدوري عليه...": "Or type what you are looking for...", "اكتبي اللي بتدوري عليه": "Type what you are looking for", "بحث": "Search", "ترشيحات عامة حسب نوع المنتج، وليست نصيحة طبية.": "General suggestions by product type, not medical advice.", "← تغيير الاهتمام": "← Change interest", "ترشيحاتنا ليكي:": "Our picks for you:", "أي سعر": "Any price", "لحد 300 جنيه": "Up to EGP 300", "لحد 600 جنيه": "Up to EGP 600", "لحد 1000 جنيه": "Up to EGP 1,000", "مفيش منتجات بالميزانية دي. جرّبي ميزانية أعلى.": "No products in this budget. Try a higher budget.", "المناعة": "Immunity", "التخسيس والدايت": "Weight loss & diet", "الشعر والبشرة": "Hair & skin", "الهضم والقولون": "Digestion & colon", "الطاقة والرياضة": "Energy & fitness", "الاسترخاء والنوم": "Relax & sleep", "الأطفال": "Kids", "المطبخ والطبخ": "Kitchen & cooking", "ملح وسكر": "Salt, Sugar & Condiments", "تخس وتزيد": "Weight Loss & Gain", "قريبًا": "Coming soon", "عرض المزيد": "Show more", "نتائج قريبة من بحثك": "Results close to your search", "القسم ده بيتجهّز دلوقتي وهتلاقي منتجاته هنا قريبًا. لو عايزة حاجة منه كلمينا على واتساب.": "This category is being prepared and its products will appear here soon. Message us on WhatsApp if you need something from it.", "مفيش منتجات مطابقة. جرّبي كلمة تانية أو دوسي «ساعدني أختار» وأنا أرشحلك.": "No matching products. Try another word or tap “Help me choose”.", "عرض كل النتائج": "Show all results", "عرض كل المنتجات المناسبة": "Show all matching products", "أضف الباقة للسلة": "Add bundle to cart", "إجمالي الباقة": "Bundle total", "باقة المناعة": "Immunity Bundle", "باقة الشعر والبشرة": "Hair & Skin Bundle", "باقة المطبخ": "Kitchen Bundle", "باقة الدايت": "Diet Bundle", "باقة المكسرات": "Nuts Bundle", "🌿 بنخدمك أونلاين في كل المحافظات": "🌿 We serve you online across all governorates", "الطلب بيوصلك لحد باب البيت. وللاستفسار عن مواعيد وأماكن الفروع كلمينا مباشرة.": "Your order is delivered to your door. For branch locations and hours, contact us directly.", "📞 اتصال": "📞 Call", "📍 الخريطة": "📍 Map", "منتج في السلة": "items in cart", "الباقات ": "Bundles"});
+Object.assign(EN,{"أسعار التوصيل":"Delivery prices","التوصيل":"Delivery","الشحن مجاني للفواتير فوق 1500 جنيه. اكتبي محافظتك أو منطقتك وهتعرفي السعر ومدة التوصيل.":"Free shipping on orders over EGP 1,500. Type your governorate or area to see the price and delivery time.","اكتبي محافظتك أو منطقتك...":"Type your governorate or area...","اكتبي محافظتك أو منطقتك":"Type your governorate or area","🚚 أسعار التوصيل":"🚚 Delivery prices","أهلًا بيكم في شيتاكي":"Welcome to Shiitake","تغذية وخدمات صحية من الطبيعة لبيتك":"Nutrition and health services, from nature to your home","ادخلي الموقع 🌿":"Enter the site 🌿","فريق شيتاكي أمام الفرع":"The Shiitake team in front of the branch","مرحبًا بك في شيتاكي":"Welcome to Shiitake","الرئيسية": "Home", "الفروع": "Branches", "الباقات": "Bundles", "الأقسام": "Categories", "القائمة": "Menu", "🚚 شحن مجاني للفواتير فوق 1500 جنيه": "🚚 Free shipping on orders over EGP 1,500", "🌿 توصيل لجميع محافظات مصر": "🌿 Delivery to all governorates in Egypt", "💳 عربون 25% فقط لتأكيد طلبك": "💳 Only 25% deposit to confirm your order", "💬 واتساب 01026269640": "💬 WhatsApp 01026269640", "🍯 عسل وزيوت وأعشاب ومكملات طبيعية": "🍯 Natural honey, oils, herbs and supplements", "✨ ساعدني أختار": "✨ Help me choose", "✨ مساعد الاختيار": "✨ Shopping assistant", "مساعد الاختيار": "Shopping assistant", "اختاري اهتمامك وأنا أرشحلك:": "Pick your interest and I will recommend:", "أهلًا بيكي 👋 إيه اللي يهمك؟ دوسي على اهتمامك وأنا أرشحلك أنسب المنتجات.": "Hello 👋 What are you interested in? Tap an interest and I will recommend the best products.", "أو اكتبي اللي بتدوري عليه...": "Or type what you are looking for...", "اكتبي اللي بتدوري عليه": "Type what you are looking for", "بحث": "Search", "ترشيحات عامة حسب نوع المنتج، وليست نصيحة طبية.": "General suggestions by product type, not medical advice.", "← تغيير الاهتمام": "← Change interest", "ترشيحاتنا ليكي:": "Our picks for you:", "أي سعر": "Any price", "لحد 300 جنيه": "Up to EGP 300", "لحد 600 جنيه": "Up to EGP 600", "لحد 1000 جنيه": "Up to EGP 1,000", "مفيش منتجات بالميزانية دي. جرّبي ميزانية أعلى.": "No products in this budget. Try a higher budget.", "المناعة": "Immunity", "التخسيس والدايت": "Weight loss & diet", "الشعر والبشرة": "Hair & skin", "الهضم والقولون": "Digestion & colon", "الطاقة والرياضة": "Energy & fitness", "الاسترخاء والنوم": "Relax & sleep", "الأطفال": "Kids", "المطبخ والطبخ": "Kitchen & cooking", "ملح وسكر": "Salt, Sugar & Condiments", "تخس وتزيد": "Weight Loss & Gain", "قريبًا": "Coming soon", "عرض المزيد": "Show more", "نتائج قريبة من بحثك": "Results close to your search", "القسم ده بيتجهّز دلوقتي وهتلاقي منتجاته هنا قريبًا. لو عايزة حاجة منه كلمينا على واتساب.": "This category is being prepared and its products will appear here soon. Message us on WhatsApp if you need something from it.", "مفيش منتجات مطابقة. جرّبي كلمة تانية أو دوسي «ساعدني أختار» وأنا أرشحلك.": "No matching products. Try another word or tap “Help me choose”.", "عرض كل النتائج": "Show all results", "عرض كل المنتجات المناسبة": "Show all matching products", "أضف الباقة للسلة": "Add bundle to cart", "إجمالي الباقة": "Bundle total", "باقة المناعة": "Immunity Bundle", "باقة الشعر والبشرة": "Hair & Skin Bundle", "باقة المطبخ": "Kitchen Bundle", "باقة الدايت": "Diet Bundle", "باقة المكسرات": "Nuts Bundle", "🌿 بنخدمك أونلاين في كل المحافظات": "🌿 We serve you online across all governorates", "الطلب بيوصلك لحد باب البيت. وللاستفسار عن مواعيد وأماكن الفروع كلمينا مباشرة.": "Your order is delivered to your door. For branch locations and hours, contact us directly.", "📞 اتصال": "📞 Call", "📍 الخريطة": "📍 Map", "منتج في السلة": "items in cart", "الباقات ": "Bundles"});
 const RULES=[
  [/^(\d+) منتج في السلة$/,n=>n+' items in cart'],
  [/^عرض كل النتائج \((\d+)\)$/,n=>'Show all results ('+n+')'],
