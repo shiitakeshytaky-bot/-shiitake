@@ -38,5 +38,11 @@ window.SHK = {
     tiktok: 'https://www.tiktok.com/@.shiitake0',
     whatsapp: 'https://wa.me/201026269640',
     phone: '01026269640'
-  }
+  },
+
+  // 8) فيديوهات فيسبوك بتظهر جوه الموقع. الأفضل رابط الريل الكامل (facebook.com/reel/...) وللفيديو لازم يكون عام.
+  VIDEOS: [
+    'https://www.facebook.com/share/r/1JSxCtmChs/',
+    'https://www.facebook.com/share/r/1VFyhwGTqh/'
+  ]
 };
