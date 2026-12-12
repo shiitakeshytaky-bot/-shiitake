@@ -46,6 +46,7 @@ window.SHK = {
     { url: 'https://www.facebook.com/share/r/1VFyhwGTqh/', embed: false },   // embed:false = زر مشاهدة بدل عرض الفيديو جوه الموقع
     'https://www.facebook.com/share/v/1PENEYPrpX/',
     'https://www.facebook.com/share/r/1A9J178LiP/',
-    'https://www.facebook.com/share/r/1EGC4DZJoH/'
+    'https://www.facebook.com/share/r/1EGC4DZJoH/',
+    'https://www.facebook.com/share/r/1KRxxDtnAD/'
   ]
 };
